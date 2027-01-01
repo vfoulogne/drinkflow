@@ -177,6 +177,23 @@ body{
   font-size:.78rem; padding:2px 6px; transition:color .12s; flex-shrink:0;
 }
 .dosage-edit-btn:hover{color:var(--lilac);}
+
+/* ── Écran toujours allumé ── */
+.awake-btn{
+  display:block; width:100%; margin-top:8px; padding:10px 12px; border-radius:8px; cursor:pointer;
+  border:1px solid rgba(221,187,110,.45); background:none; color:var(--terracotta); font:inherit; font-size:.8rem;
+}
+.awake-btn[aria-pressed="true"]{background:var(--terracotta); color:var(--on-gold); font-weight:600;}
+.awake-pill{
+  position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); z-index:10;
+  display:flex; align-items:center; gap:12px; padding:8px 8px 8px 18px; border-radius:999px; white-space:nowrap;
+  background:#16224F; border:1px solid rgba(221,187,110,.45); box-shadow:0 8px 24px var(--shadow); font-size:.82rem;
+}
+.awake-pill[hidden]{display:none;}
+.awake-pill button{
+  border:none; border-radius:999px; padding:9px 16px; cursor:pointer;
+  background:var(--terracotta); color:var(--on-gold); font:inherit; font-weight:600;
+}
 .dosage-edit-mode{background:var(--panel2); border-radius:8px; padding:10px 13px; margin-top:2px; border:1px solid var(--border);}
 .de-rows{display:flex; flex-direction:column; gap:5px; margin-bottom:6px;}
 .de-row{display:flex; gap:5px; align-items:center;}
@@ -289,6 +306,8 @@ body{
     plus ou tu changes une marque ? Clique "modifier" sur une carte. Tes modifs sont gardées dans ce navigateur, sur cet appareil. <span class="reset-link" id="reset-all">réinitialiser toutes mes modifs</span>
   </p>
 </div>
+
+<div class="awake-pill" id="awake-pill" role="status" hidden><span>Écran gardé allumé</span><button type="button" id="awake-stop">Arrêter</button></div>
 
 <script>
 const DATA = [
@@ -883,6 +902,7 @@ document.querySelector('.wrap').addEventListener('click', (e) => {
     }
     return;
   }
+  if(e.target.closest('.awake-btn')){ setAwake(!awake); return; }
   // Enter edit mode
   const editBtn = e.target.closest('.dosage-edit-btn');
   if(editBtn){
@@ -1053,6 +1073,48 @@ function saveDosageEdits(){
   catch(e){ return false; }
 }
 
+/* Écran toujours allumé (Screen Wake Lock). Le navigateur relâche le verrou quand la page
+   passe en arrière-plan : on le redemande au retour tant que l'option est active. */
+const canStayAwake = "wakeLock" in navigator;
+let awake = false;
+let wakeLock = null;
+
+function awakeBtnHtml(){
+  return canStayAwake ? `<button class="awake-btn" type="button" aria-pressed="${awake}">${awakeLabel()}</button>` : '';
+}
+function awakeLabel(){ return awake ? "Écran gardé allumé · arrêter" : "Garder l'écran allumé"; }
+function showAwake(){
+  document.getElementById('awake-pill').hidden = !awake;
+  document.querySelectorAll('.awake-btn').forEach(b => {
+    b.setAttribute('aria-pressed', String(awake));
+    b.textContent = awakeLabel();
+  });
+}
+async function requestWakeLock(){
+  const lock = await navigator.wakeLock.request('screen');
+  if(awake && !wakeLock) wakeLock = lock; else { lock.release(); return; }
+  lock.addEventListener('release', () => { if(wakeLock === lock) wakeLock = null; });
+}
+async function setAwake(on){
+  awake = on;
+  if(on){
+    try{ await requestWakeLock(); }
+    catch(e){
+      awake = false;
+      alert("L'écran n'a pas pu être gardé allumé. Vérifie que le mode économie d'énergie est désactivé, puis réessaie.");
+    }
+  } else if(wakeLock){
+    const lock = wakeLock;
+    wakeLock = null;
+    lock.release().catch(() => {});
+  }
+  showAwake();
+}
+document.addEventListener('visibilitychange', () => {
+  if(awake && !wakeLock && document.visibilityState === 'visible') requestWakeLock().catch(() => { awake = false; showAwake(); });
+});
+document.getElementById('awake-stop').addEventListener('click', () => setAwake(false));
+
 function getDosage(name){ return dosageEdits[name] || DOSAGES[name] || CARNET_DOSAGES[name]; }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
@@ -1092,6 +1154,7 @@ function renderDosagePanel(name, editMode){
       <span class="dosage-meta">${[d.methode, d.verre].filter(Boolean).map(esc).join(' · ')}</span>
       <button class="dosage-edit-btn" data-name="${esc(name)}">✏</button>
     </div>
+    ${awakeBtnHtml()}
   </div>`;
 }
 

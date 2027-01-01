@@ -286,7 +286,7 @@ body{
   <p class="footnote">
     Toutes les recettes sont maintenant confirmées (classiques sourcés + tes propres specs pour les créations plus rares).
     Lillet Blanc apparaît avec mention "ou Cocchi Americano" sur le Corpse Reviver n°2 et le Vesper. Une recette ne te convient
-    plus ou tu changes une marque ? Clique "modifier" sur une carte. <span class="reset-link" id="reset-all">réinitialiser toutes mes modifs</span>
+    plus ou tu changes une marque ? Clique "modifier" sur une carte. Tes modifs sont gardées dans ce navigateur, sur cet appareil. <span class="reset-link" id="reset-all">réinitialiser toutes mes modifs</span>
   </p>
 </div>
 
@@ -751,23 +751,7 @@ const CARNET_DOSAGES = {
   "Zyzzyva": {"dosages": [{"i": "Gin", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de gingembre", "q": "0.75 oz"}]}
 };
 
-const STORE_KEY = "cocktail_edits_v1";
-let edits = {};
-
-async function loadEdits(){
-  try{
-    const result = await window.storage.get(STORE_KEY, false);
-    if(result && result.value){ edits = JSON.parse(result.value); }
-  }catch(e){ edits = {}; }
-}
-async function saveEdits(){
-  try{ await window.storage.set(STORE_KEY, JSON.stringify(edits), false); }catch(e){}
-}
-
-function getIngredients(item){
-  if(edits[item.n]) return edits[item.n];
-  return item.ing;
-}
+function getIngredients(item){ return item.ing; }
 
 const allIngredientsSet = new Set();
 DATA.forEach(d => d.ing.forEach(i => allIngredientsSet.add(i.split(" — ")[0].split(" (")[0].trim())));
@@ -883,7 +867,7 @@ function render(query){
 
 
 
-document.querySelector('.wrap').addEventListener('click', async (e) => {
+document.querySelector('.wrap').addEventListener('click', (e) => {
   // Toggle dosage panel
   const dosBtn = e.target.closest('.dosage-btn');
   if(dosBtn){
@@ -935,8 +919,9 @@ document.querySelector('.wrap').addEventListener('click', async (e) => {
       methode: panel.querySelector('.de-methode').value.trim(),
       verre: panel.querySelector('.de-verre').value.trim()
     };
+    loadDosageEdits(); // reprend ce qu'un autre onglet aurait enregistré
     dosageEdits[name] = updated;
-    try{ await window.storage.set('dosage:'+name, JSON.stringify(updated), false); }catch(e){}
+    if(!saveDosageEdits()) alert("Le stockage du navigateur est indisponible : cette modification sera perdue au rechargement.");
     replacePanel(panel.closest('.card'), name, false);
     return;
   }
@@ -1052,18 +1037,22 @@ const DOSAGES = {
   "French 75": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Champagne", "q": "top"}], "methode": "Shaker + Champagne", "verre": "Flûte ou coupe"},
 };
 
-const dosageEdits = {};
+/* Dosages modifiés avec le crayon, enregistrés dans ce navigateur : { nom: { dosages, methode, verre } } */
+const DOSAGE_KEY = "drinkflow-dosages-v1";
+let dosageEdits = {};
 
-async function loadDosageEdits(){
+function loadDosageEdits(){
   try{
-    const keys = await window.storage.list('dosage:');
-    if(keys && keys.keys){
-      for(const k of keys.keys){
-        const r = await window.storage.get(k, false);
-        if(r) dosageEdits[k.replace('dosage:','')] = JSON.parse(r.value);
-      }
+    const o = JSON.parse(localStorage.getItem(DOSAGE_KEY));
+    dosageEdits = {};
+    if(o && typeof o === "object"){
+      for(const [name, d] of Object.entries(o)) if(d && Array.isArray(d.dosages)) dosageEdits[name] = d;
     }
   }catch(e){}
+}
+function saveDosageEdits(){
+  try{ localStorage.setItem(DOSAGE_KEY, JSON.stringify(dosageEdits)); return true; }
+  catch(e){ return false; }
 }
 
 function getDosage(name){ return dosageEdits[name] || DOSAGES[name] || CARNET_DOSAGES[name]; }
@@ -1096,8 +1085,8 @@ function renderDosagePanel(name, editMode){
   }
   const rows = d.dosages.map(r=>`
     <div class="dosage-row">
-      <span class="dosage-ing">${capWords(r.i)}</span>
-      <span class="dosage-qty">${r.q}</span>
+      <span class="dosage-ing">${esc(capWords(r.i))}</span>
+      <span class="dosage-qty">${esc(r.q)}</span>
     </div>`).join('');
   return `<div class="dosage-panel" data-name="${esc(name)}">
     <div class="dosage-list">${rows}</div>
@@ -1128,7 +1117,15 @@ clearBtn.addEventListener('click', () => {
   searchInput.focus();
 });
 
-Promise.all([loadEdits(), loadDosageEdits()]).then(() => render(""));
+document.getElementById('reset-all').addEventListener('click', () => {
+  if(!confirm("Effacer tous les dosages que tu as modifiés sur cet appareil ?")) return;
+  dosageEdits = {};
+  try{ localStorage.removeItem(DOSAGE_KEY); }catch(e){}
+  render(searchInput.value);
+});
+
+loadDosageEdits();
+render("");
 </script>
 </body>
 </html>

@@ -267,8 +267,8 @@ body{
   </div>
 
   <div class="views" role="group" aria-label="Recettes affichées">
-    <button class="view-btn" type="button" data-view="top" aria-pressed="true">Top 100<b></b></button>
-    <button class="view-btn" type="button" data-view="carnet" aria-pressed="false">Mon carnet<b></b></button>
+    <button class="view-btn" type="button" data-view="top" aria-pressed="true">Top 100</button>
+    <button class="view-btn" type="button" data-view="carnet" aria-pressed="false">Mon carnet</button>
     <button class="view-btn" type="button" data-view="all" aria-pressed="false">Tout<b></b></button>
   </div>
 
@@ -849,10 +849,8 @@ function render(query){
   const top = DATA.filter(matches), carnet = CARNET.filter(matches);
   const lists = { top, carnet, all: [...top, ...carnet] };
   const list = lists[view];
-  viewBtns.forEach(b => {
-    b.setAttribute('aria-pressed', String(b.dataset.view === view));
-    b.querySelector('b').textContent = lists[b.dataset.view].length;
-  });
+  viewBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  document.querySelector('.view-btn[data-view="all"] b').textContent = lists.all.length;
   resultsEl.innerHTML = "";
   emptyEl.style.display = list.length === 0 ? "block" : "none";
   countLine.textContent = q.length ? `${list.length} cocktail${list.length>1?"s":""} avec « ${query.trim()} »` : `${list.length} cocktails`;

@@ -99,6 +99,21 @@ body{
 .chip:hover{border-color:var(--terracotta); color:var(--terracotta);}
 .chip.active{background:var(--terracotta); color:var(--on-gold); border-color:var(--terracotta); font-weight:600;}
 
+/* ── Top 100 / Mon carnet ── */
+.views{display:flex; gap:6px; margin:0 0 14px;}
+.view-btn{
+  flex:1; padding:10px 6px; border-radius:8px; border:1px solid var(--border); background:rgba(255,255,255,.04);
+  color:var(--text-dim); font:inherit; font-size:.82rem; cursor:pointer; transition:all .12s;
+}
+.view-btn b{font-weight:600; font-variant-numeric:tabular-nums; margin-left:4px;}
+.view-btn[aria-pressed="true"]{background:var(--terracotta); color:var(--on-gold); border-color:var(--terracotta); font-weight:600;}
+.view-btn[data-view="carnet"][aria-pressed="true"]{background:var(--lilac); border-color:var(--lilac);}
+.card.carnet{border-left:3px solid var(--lilac);}
+.carnet-tag{
+  font-size:.63rem; text-transform:uppercase; letter-spacing:.07em; font-weight:600;
+  color:var(--lilac); background:rgba(151,169,242,.14); border-radius:5px; padding:2px 7px;
+}
+
 .meta-row{
   display:flex; justify-content:space-between; align-items:baseline;
   margin:0 0 12px; font-size:.77rem; color:var(--text-dim);
@@ -251,6 +266,12 @@ body{
     <div class="suggestions" id="suggestions"></div>
   </div>
 
+  <div class="views" role="group" aria-label="Recettes affichées">
+    <button class="view-btn" type="button" data-view="top" aria-pressed="true">Top 100<b></b></button>
+    <button class="view-btn" type="button" data-view="carnet" aria-pressed="false">Mon carnet<b></b></button>
+    <button class="view-btn" type="button" data-view="all" aria-pressed="false">Tout<b></b></button>
+  </div>
+
   <div class="meta-row">
     <span id="count-line">100 cocktails</span>
     <button class="clear-btn" id="clear-btn" style="display:none;">effacer la recherche</button>
@@ -316,9 +337,9 @@ const DATA = [
 {r:43,n:"Whiskey Sour",b:"Bourbon",v:1,ing:["Bourbon","jus de citron","sirop de sucre","blanc d'œuf (optionnel)"]},
 {r:44,n:"Martinez",b:"Genèvre",v:1,ing:["Genèvre (ou Old Tom gin)","Sweet Vermouth","liqueur de marasquin","bitters orange"]},
 {r:45,n:"The Slope",b:"Rye",v:1,ing:["Rye whiskey","Punt e Mes","Apricot Brandy","bitters Angostura"]},
-{r:46,n:"Tuxedo",b:"Gin",v:1,ing:["Gin","Dry Vermouth","liqueur de marasquin","bitters orange","absinthe (trait)"]},
+{r:46,n:"Tuxedo #2",b:"Gin",v:1,ing:["Gin","Dry Vermouth","liqueur de marasquin","bitters orange","absinthe (rinçage)"]},
 {r:47,n:"Manhattan",b:"Rye",v:1,ing:["Rye whiskey","Sweet Vermouth","bitters Angostura"]},
-{r:48,n:"Bitter Mai Tai",b:"Rhum",v:1,new:true,riff:"Mai Tai (Trader Vic's)",ing:["Rhum","Campari","jus de citron vert","sirop d'orgeat","Dry Curaçao"]},
+{r:48,n:"Bitter Mai Tai",b:"Rhum",v:1,new:true,riff:"Mai Tai (Trader Vic's)",ing:["Campari","Rhum jamaïcain","jus de citron vert","sirop d'orgeat","Dry Curaçao"]},
 {r:49,n:"Mai Tai (Trader Vic's)",b:"Rhum",v:1,ing:["Rhum vieux","Dry Curaçao","jus de citron vert","sirop d'orgeat","sirop de sucre"]},
 {r:50,n:"Margarita",b:"Tequila",v:1,ing:["Tequila","jus de citron vert","Cointreau (Triple Sec)"]},
 {r:51,n:"Tommy's Margarita",b:"Tequila",v:1,new:true,riff:"Margarita",ing:["Tequila","jus de citron vert","sirop d'agave"]},
@@ -338,12 +359,12 @@ const DATA = [
 {r:65,n:"Fanny Chu's Paloma",b:"Tequila",v:1,ing:["Tequila","jus de pamplemousse","jus de citron vert","liqueur de pamplemousse (Giffard Pamplemousse)","sirop de sucre","Aperol","soda"]},
 {r:66,n:"Twentieth Century",b:"Gin",v:1,ing:["Gin","Cocchi Americano (Lillet Blanc)","crème de cacao blanche","jus de citron"]},
 {r:67,n:"Aviation",b:"Gin",v:1,ing:["Gin","liqueur de marasquin","crème de violette","jus de citron"]},
-{r:68,n:"Bijou",b:"Gin",v:1,ing:["Gin","Sweet Vermouth","Chartreuse verte","bitters orange"]},
+{r:68,n:"Bijou",b:"Gin",v:1,ing:["Gin","Chartreuse verte","Sweet Vermouth","bitters orange","zeste de citron"]},
 {r:69,n:"Spritz (Aperol)",b:"Apéritif",v:1,ing:["Aperol","Prosecco","soda"]},
 {r:70,n:"Jack Rose",b:"Calvados",v:1,ing:["Calvados (ou Applejack)","grenadine","jus de citron vert"]},
 {r:71,n:"Hunter",b:"Rye",v:1,ing:["Rye whiskey","Cherry Heering (Cherry Brandy)","bitters Angostura"]},
 {r:72,n:"French Cocktail",b:"Cognac",v:1,ing:["Cognac","jus d'ananas","Chambord (liqueur de framboise)"]},
-{r:73,n:"Sunflower",b:"Gin",v:1,source:"Sam Ross",ing:["Gin (Citadelle Jardin d'Été)","liqueur de fleur de sureau (St-Germain)","jus de citron"]},
+{r:73,n:"Sunflower",b:"Gin",v:1,source:"Sam Ross",ing:["Gin (Citadelle Jardin d'Été)","Cointreau (Triple Sec)","liqueur de fleur de sureau (St-Germain)","jus de citron","absinthe (rinçage)"]},
 {r:74,n:"El Presidente",b:"Rhum",v:1,ing:["Rhum blanc","Vermouth Blanc","Dry Curaçao","grenadine"]},
 {r:75,n:"Black Manhattan",b:"Rye",v:1,new:true,riff:"Manhattan",ing:["Rye whiskey","Averna (amaro)","bitters Angostura"]},
 {r:76,n:"Mojito",b:"Rhum",v:1,ing:["Rhum blanc","jus de citron vert","sucre","menthe fraîche","soda"]},
@@ -359,20 +380,376 @@ const DATA = [
 {r:86,n:"Dry Martini",b:"Gin",v:1,ing:["Gin","Dry Vermouth","bitters orange (optionnel)"]},
 {r:87,n:"Diamondback",b:"Rye",v:1,ing:["Rye whiskey","Applejack (Calvados)","Chartreuse jaune"]},
 {r:88,n:"Sweet Taste of Victory",b:"Bourbon",v:1,ing:["Bourbon","Chambord (liqueur de framboise)","sirop de vanille"]},
-{r:89,n:"Hemingway Daiquiri",b:"Rhum",v:1,new:true,riff:"Daiquiri",ing:["Rhum blanc","jus de citron vert","jus de pamplemousse","liqueur de marasquin"]},
-{r:90,n:"Piña Colada",b:"Rhum",v:1,ing:["Rhum","crème de coco","jus d'ananas"]},
+{r:89,n:"Hemingway Daiquiri",b:"Rhum",v:1,new:true,riff:"Daiquiri",ing:["Rhum blanc","jus de citron vert","jus de pamplemousse","liqueur de marasquin","sirop de sucre"]},
+{r:90,n:"Piña Colada",b:"Rhum",v:1,ing:["Rhum","Rhum overproof jamaïcain","jus d'ananas","jus de citron vert","crème de coco","sirop de sucre demerara","ananas surgelé"]},
 {r:91,n:"Hugo Spritz",b:"Bulles",v:1,ing:["Prosecco (ou vin mousseux)","liqueur de fleur de sureau (St-Germain)","soda","menthe fraîche","citron vert"]},
 {r:92,n:"Gin Gin Mule",b:"Gin",v:1,ing:["Gin","jus de citron vert","sirop de sucre","menthe fraîche","ginger beer"]},
 {r:93,n:"Toronto",b:"Rye",v:1,ing:["Rye whiskey","Fernet-Branca","sucre","bitters Angostura"]},
 {r:94,n:"Hanky Panky",b:"Gin",v:1,ing:["Gin","Sweet Vermouth","Fernet-Branca"]},
 {r:95,n:"Final Ward",b:"Rye",v:1,new:true,riff:"Last Word",source:"Phil Ward",ing:["Rye whiskey","Chartreuse verte","liqueur de marasquin","jus de citron"]},
 {r:96,n:"Zombie",b:"Rhum",v:1,ing:["Rhums multiples","jus de citron vert","falernum","grenadine","bitters Angostura","absinthe"]},
-{r:97,n:"Painkiller",b:"Rhum",v:1,ing:["Rhum foncé","jus d'ananas","jus d'orange","crème de coco"]},
+{r:97,n:"Painkiller",b:"Rhum",v:1,ing:["Rhum foncé","jus d'ananas","jus d'orange","crème de coco","noix de muscade"]},
 {r:98,n:"Blood & Sand",b:"Scotch",v:1,ing:["Scotch whisky","Sweet Vermouth","Cherry Heering (Cherry Brandy)","jus d'orange"]},
 {r:99,n:"Playmate Martini",b:"Cognac",v:1,ing:["Cognac","curaçao sec (dry curaçao)","Apricot Brandy","jus d'orange","blanc d'œuf"]},
 {r:100,n:"Gin & Tonic",b:"Gin",v:1,ing:["Gin","eau tonique"]}
 ];
 
+
+/* ── Mon carnet : recettes importées du carnet personnel, hors Top 100 ── */
+const CARNET = [
+{"n": "100 Year Old Cigar", "b": "Rhum", "source": "Maks Pazuniak", "ing": ["Rhum vieux", "Bénédictine", "Cynar", "Scotch tourbé", "bitters Angostura", "absinthe (rinçage)"]},
+{"n": "1910", "b": "Mezcal", "source": "@softestbullet", "ing": ["Punt e Mes", "Mezcal", "Cognac", "liqueur de marasquin", "bitters Peychaud's", "zeste d'orange"]},
+{"n": "Act of Pardon", "b": "Bourbon", "source": "@le_cocodrilo", "ing": ["Bourbon", "Rhum jamaïcain (pot still)", "Sherry Pedro Ximénez", "bitters orange"]},
+{"n": "Adam's Words", "b": "Rhum overproof", "source": "@fransos", "ing": ["Rhum overproof jamaïcain", "Chartreuse verte", "liqueur de gingembre", "jus de citron vert"]},
+{"n": "Allspice Old Fashioned", "b": "Rye", "ing": ["Rye whiskey", "allspice dram", "sirop de sucre demerara", "zestes de citron et d'orange"]},
+{"n": "Amaretto Sour", "b": "Bourbon", "source": "@jeffmorgen", "ing": ["amaretto", "Bourbon (cask strength)", "jus de citron", "sirop de sucre (riche)", "blanc d'œuf (ou agent moussant)"]},
+{"n": "Amaro di Cocco", "b": "Rhum", "source": "@ryanlotz", "ing": ["Rhum vieux jamaïcain", "Campari", "Sweet Vermouth", "jus d'ananas", "crème de coco", "Rhum jamaïcain (pot still)"]},
+{"n": "Amor Amore", "b": "Rye", "source": "@superwolf_", "ing": ["Rye whiskey", "Campari", "Amaro Ramazzotti", "zeste d'orange"]},
+{"n": "Art of Choke", "b": "Rhum", "ing": ["Rhum blanc jamaïcain", "Cynar", "Chartreuse verte", "jus de citron vert", "sirop de sucre", "menthe fraîche"]},
+{"n": "Artichoke Hold", "b": "Rhum overproof", "source": "@jroertel", "ing": ["Rhum overproof jamaïcain", "Cynar", "liqueur de fleur de sureau (St-Germain)", "jus de citron vert", "sirop d'orgeat"]},
+{"n": "Atomizer", "b": "Gin", "source": "@satans_whiskers", "ing": ["Gin", "Rhum overproof blanc jamaïcain", "Chartreuse verte", "jus de citron", "sirop de sucre", "bitters Angostura"]},
+{"n": "Awkward Silence", "b": "Rhum", "source": "@thesilverfoxcocktails", "ing": ["Rhum vieux", "bitter bianco", "Amaro Ramazzotti", "bitters Angostura", "bitters orange"]},
+{"n": "Bad Date", "b": "Tequila", "source": "@alastairwalker", "ing": ["Tequila blanco", "Dry Vermouth", "Chartreuse jaune", "Suze", "absinthe"]},
+{"n": "Beach House", "b": "Tequila", "source": "@flxwds", "ing": ["Tequila blanco", "Mezcal", "Aperol", "jus d'ananas", "jus de citron vert", "sirop de sucre", "sirop de fruit de la passion"]},
+{"n": "Been Here Before", "b": "Gin", "source": "@cocktails_and_casks", "ing": ["Gin (dry)", "Dry Vermouth", "Chartreuse jaune", "Cocchi Americano (Lillet Blanc)", "bitters orange", "solution saline", "zeste de citron"]},
+{"n": "Best Friend", "b": "Mezcal", "source": "@spiritandspoon", "ing": ["Mezcal", "Campari", "jus d'ananas", "jus de citron vert", "sirop de cannelle"]},
+{"n": "Better Judgement", "b": "Tequila", "source": "@highproofpreacher", "ing": ["Tequila reposado", "jus de citron", "sirop de fruit de la passion", "Cynar"]},
+{"n": "Between the Sheets", "b": "Cognac", "ing": ["Cognac", "Rhum vieux jamaïcain", "Dry Curaçao", "jus de citron", "sirop de gomme demerara"]},
+{"n": "Big Divorced Dad Vibes", "b": "Gin", "source": "@theeducatedbarfly", "ing": ["Gin", "jus de citron vert", "sirop de gingembre", "menthe fraîche", "ginger beer", "bitters Angostura (float)", "Scotch tourbé"]},
+{"n": "Birds of a Feather", "b": "Pisco", "source": "@bostontikiparty", "ing": ["Pisco", "Rhum blanc (léger)", "falernum", "jus de citron vert", "jus d'ananas", "sirop d'orgeat"]},
+{"n": "Bitter Summer", "b": "Gin", "source": "@kev_armstrong", "ing": ["Gin", "Campari", "jus de pamplemousse", "jus de citron", "sirop de sucre", "sirop de fruit de la passion", "menthe fraîche"]},
+{"n": "Bobby Burns", "b": "Scotch", "ing": ["Scotch whisky", "Sweet Vermouth", "Bénédictine", "bitters Angostura", "zeste de citron"]},
+{"n": "Brooklyn's Finest", "b": "Cognac", "source": "@jfdesfosses", "ing": ["Cognac", "Rye whiskey", "Sweet Vermouth", "falernum", "bitters Angostura", "zeste de citron"]},
+{"n": "Cacao Black Manhattan", "b": "Rye", "source": "@holycityhandcraft", "ing": ["Rye whiskey", "Amaro Montenegro", "crème de cacao", "bitters chocolat (cacao)", "zeste d'orange"]},
+{"n": "Can't Talk", "b": "Vodka", "source": "création originale", "ing": ["Vodka", "Dry Vermouth", "crème de cassis", "jus de citron", "sirop de miel"]},
+{"n": "Canary Swizzle", "b": "Rhum agricole", "source": "@likeablecocktails", "ing": ["Rhum agricole", "Chartreuse jaune", "liqueur de fruit de la passion", "jus de citron vert", "sirop d'orgeat", "noix de muscade (garniture)"]},
+{"n": "Carnival Time", "b": "Cachaça", "source": "@barchiving / @curenola", "ing": ["Cachaça", "Chartreuse verte", "jus de citron vert", "sirop de gingembre", "sirop de sucre", "vin rouge"]},
+{"n": "Ce Soir", "b": "Cognac", "source": "@n.lebedevitch", "ing": ["Cognac", "Cynar", "Chartreuse jaune", "bitters Angostura", "bitters orange", "zeste de citron"]},
+{"n": "Champs Élysées", "b": "Cognac", "ing": ["Cognac", "Chartreuse verte", "jus de citron", "sirop de sucre", "bitters Angostura"]},
+{"n": "Cin-Cyn", "b": "Gin", "ing": ["Cynar", "Gin", "Sweet Vermouth", "zeste d'orange"]},
+{"n": "Clarified Saturn", "b": "Gin", "source": "@jfdesfosses / @trufflesontherocks", "ing": ["Gin", "Rhum overproof blanc", "falernum", "jus de citron", "sirop de fruit de la passion", "sirop d'orgeat", "lait (pour clarifier)", "Gin (après clarification)", "extrait de pois bleu"]},
+{"n": "Cobble Hill", "b": "Rye", "source": "@samueljoelross", "ing": ["Rye whiskey", "Amaro Montenegro", "Dry Vermouth", "concombre"]},
+{"n": "Corpse Reviver No. 5", "b": "Tequila", "ing": ["Tequila", "Cocchi Americano (Lillet Blanc)", "jus de citron", "sirop d'ananas", "absinthe"]},
+{"n": "Country Life #2", "b": "Bourbon", "source": "@samueljoelross", "ing": ["Bourbon", "Sweet Vermouth", "Rhum jamaïcain", "bitters Angostura", "zeste d'orange"]},
+{"n": "Crop Top", "b": "Gin", "source": "@tarbyparty / @deathandcompany", "ing": ["Gin", "Amaro Montenegro", "liqueur de pamplemousse (crème de pamplemousse)", "jus de citron"]},
+{"n": "Daiquilroy", "b": "Rhum", "source": "@attaboy_mcilroy", "ing": ["Rhum vieux", "jus d'ananas", "jus de citron vert", "sirop de sucre"]},
+{"n": "Daiquiwi", "b": "Rhum", "source": "@servedbysoberon", "ing": ["Rhum (blend)", "jus de citron vert", "sirop de sucre", "kiwi frais en dés"]},
+{"n": "Dead Man's Hand", "b": "Bourbon", "source": "@gregkeesee", "ing": ["Bourbon", "Chartreuse jaune", "Campari", "Punt e Mes", "zeste d'orange"]},
+{"n": "Derby Bois", "b": "Bourbon", "source": "@highproofpreacher", "ing": ["Bourbon (100 proof)", "Amaro Montenegro", "jus de citron vert", "sirop de cannelle", "bitters Angostura (float)"]},
+{"n": "Devil's Haircut", "b": "Scotch", "source": "@rev_robertsinewave", "ing": ["Amaro Ramazzotti", "Blended Scotch", "jus d'ananas", "jus de citron vert", "sirop d'orgeat", "bitters tiki"]},
+{"n": "Devil's Whisper", "b": "Rhum overproof", "source": "Chris Hughes / @attaboy134", "ing": ["Rhum overproof jamaïcain", "Braulio (amaro)", "Chartreuse verte", "Calvados (Apple Brandy)", "zeste de pamplemousse"]},
+{"n": "Disgruntled Bee", "b": "Gin", "source": "@carl.busch", "ing": ["Gin", "Amaro Nonino", "jus de citron", "sirop de miel"]},
+{"n": "Division Bell", "b": "Mezcal", "ing": ["Mezcal", "Aperol", "liqueur de marasquin", "jus de citron vert", "zeste de pamplemousse"]},
+{"n": "Dublin Minstrel", "b": "Irish", "source": "Simon Difford", "ing": ["Irish whiskey", "Chartreuse verte", "liqueur de marasquin", "jus de citron vert"]},
+{"n": "Edge Of Tomorrow", "b": "Vodka", "source": "@bbats / @whistlerchicago", "ing": ["Vodka", "Dry Vermouth", "jus de citron", "sirop de cannelle", "Brancamenta"]},
+{"n": "Eeyore's Requiem", "b": "Gin", "source": "@tobycocktail", "ing": ["Campari", "Vermouth Blanc", "Gin", "Cynar", "Fernet-Branca", "bitters orange"]},
+{"n": "Epimetheus", "b": "Gin", "source": "@servedbysoberon", "ing": ["Gin (dry)", "falernum", "jus de citron", "sirop de gingembre"]},
+{"n": "Famiglia Reale", "b": "Gin", "source": "@samueljoelross", "ing": ["Gin", "Campari", "Sweet Vermouth", "Champagne", "zeste de pamplemousse"]},
+{"n": "Fire and Rain", "b": "Rye", "source": "@gdogscotty", "ing": ["Rye whiskey", "Amaro Nonino", "Scotch tourbé", "jus de citron", "sirop de cannelle", "bitters Angostura", "zeste de citron"]},
+{"n": "Firebrand", "b": "Bourbon", "source": "@samueljoelross", "ing": ["Bourbon", "Fernet-Branca", "jus de citron", "sirop de gingembre", "menthe fraîche"]},
+{"n": "First Word", "b": "Gin", "source": "inspiré de @ed_tales", "ing": ["Gin", "Dry Vermouth", "liqueur de marasquin", "Aperol", "jus de citron vert"]},
+{"n": "Free Rider", "b": "Rhum", "source": "@whistlerchicago", "ing": ["Rhum demerara overproof (151 proof)", "Bénédictine", "Fernet-Branca", "jus d'ananas", "jus de citron vert", "sirop de sucre demerara", "bitters Angostura"]},
+{"n": "French Gimlet", "b": "Gin", "source": "@drink.loving.couple", "ing": ["Gin", "liqueur de fleur de sureau (St-Germain)", "jus de citron vert"]},
+{"n": "French Pearl", "b": "Gin", "source": "@audreysaunders", "ing": ["Gin", "absinthe", "jus de citron vert", "sirop de sucre", "menthe fraîche"]},
+{"n": "Frozen in a Starry Void", "b": "Rye", "source": "Reddit user xiaotiexia", "ing": ["Rye whiskey", "liqueur de marasquin", "allspice dram", "jus de citron vert"]},
+{"n": "Ginger Ayo", "b": "Sans alcool", "source": "Sans alcool", "ing": ["sirop de gingembre épicé", "jus de citron vert", "sirop de sucre demerara (riche)", "bitters Angostura", "soda (pour compléter)"]},
+{"n": "Gun Metal Blue", "b": "Mezcal", "source": "@thenickb", "ing": ["Mezcal", "Blue Curaçao", "liqueur de pêche (crème de pêche)", "jus de citron vert", "sirop de cannelle", "zeste d'orange"]},
+{"n": "Heart Throb", "b": "Rhum", "source": "@scottjamesteague", "ing": ["Rhum vieux", "liqueur de pamplemousse (crème de pamplemousse rose)", "jus de citron vert", "sirop de cannelle"]},
+{"n": "Highland Sazerac", "b": "Cognac", "source": "@donbert", "ing": ["Cognac", "Scotch whisky (Speyside)", "sirop de sucre", "bitters Peychaud's", "bitters Angostura", "Chartreuse verte (rinçage)"]},
+{"n": "Honey Basil Collins", "b": "Gin", "source": "@ovenandshaker", "ing": ["Gin (ou Vodka)", "jus de citron", "sirop de miel", "basilic frais", "soda (pour compléter)"]},
+{"n": "Honey Moon", "b": "Calvados", "ing": ["Calvados (Apple Brandy)", "Bénédictine", "Dry Curaçao", "jus de citron", "zeste de citron"]},
+{"n": "Industry Sour", "b": "Apéritif", "source": "@tedkilgore", "ing": ["Fernet-Branca", "Chartreuse verte", "jus de citron vert", "sirop de sucre"]},
+{"n": "Inside the Sun", "b": "Cachaça", "source": "@creativedrunk", "ing": ["Cachaça", "Amaro Montenegro", "liqueur de marasquin", "Chartreuse jaune", "jus de citron", "sirop de gingembre", "bitters orange", "bitters Peychaud's (float)"]},
+{"n": "Invisible Hand", "b": "Gin", "source": "@zgrcocktails", "ing": ["Gin", "Campari", "Apricot Brandy (liqueur d'abricot)", "bitters chocolat", "zeste d'orange"]},
+{"n": "Island Wine", "b": "Apéritif", "source": "@servedbysoberon", "ing": ["Vermouth Blanc", "jus de citron vert", "sirop de fruit de la passion", "bitters Angostura", "fruit de la passion frais"]},
+{"n": "Jack & Bone", "b": "Rhum", "source": "@oska_no_r", "ing": ["Rhum jamaïcain", "Cynar", "jus de citron vert", "sirop d'orgeat"]},
+{"n": "Juan José", "b": "Gin", "ing": ["Gin", "Dry Vermouth", "Rhum jamaïcain", "crème de pêche", "bitters Angostura"]},
+{"n": "Jungle Stars", "b": "Cognac", "source": "@servedbysoberon", "ing": ["Cognac", "Campari", "liqueur d'ananas", "jus de citron vert", "sirop de gingembre"]},
+{"n": "Jungle Word", "b": "Rhum", "source": "@not_barspoontv", "ing": ["Rhum ananas (Pineapple rum)", "Chartreuse verte", "Campari", "jus de citron vert", "jus d'ananas"]},
+{"n": "Juschu", "b": "Tequila", "ing": ["Tequila blanco", "jus de citron vert", "sirop de miel", "bitters Angostura"]},
+{"n": "Kill-Devil", "b": "Rhum agricole", "source": "Erin Williams, Pegu Club", "ing": ["Rhum agricole blanc", "Chartreuse verte", "sirop de sucre demerara (riche)", "bitters Angostura", "Rhum overproof blanc jamaïcain", "zeste de citron vert flambé (garniture)"]},
+{"n": "Laphroaig Project", "b": "Scotch", "source": "@trotskynhutch", "ing": ["Chartreuse verte", "Scotch tourbé (Laphroaig)", "liqueur de marasquin", "Chartreuse jaune", "jus de citron", "bitters pêche"]},
+{"n": "Last Brat", "b": "Mezcal", "source": "création originale", "ing": ["Mezcal", "Chartreuse verte", "liqueur de melon", "jus d'ananas acidifié"]},
+{"n": "Last Buzz", "b": "Gin", "source": "@thirstywhale_", "ing": ["Gin", "Cynar", "Chartreuse jaune", "jus de citron", "sirop de miel", "solution saline"]},
+{"n": "Left Hand", "b": "Bourbon", "source": "@samueljoelross", "ing": ["Bourbon", "Campari", "Sweet Vermouth", "bitters chocolat"]},
+{"n": "Lightning Bug", "b": "Mezcal", "source": "@capt.creamcheese", "ing": ["Mezcal", "Chartreuse verte", "jus de citron vert", "sirop de gingembre"]},
+{"n": "Liquid Swords", "b": "Rye", "source": "Aisha Sharpe", "ing": ["Rye whiskey", "Aperol", "Chartreuse verte", "Dry Curaçao", "zeste de citron"]},
+{"n": "Little Italy", "b": "Rye", "source": "@audreysaunders", "ing": ["Rye whiskey", "Sweet Vermouth", "Cynar"]},
+{"n": "Made To Measure", "b": "Rye", "source": "@flxwds", "ing": ["Rye whiskey", "Cognac", "sirop d'érable", "bitters Angostura", "bitters Peychaud's", "zestes de citron et d'orange"]},
+{"n": "Maelstrom", "b": "Cachaça", "source": "@fredericyarm", "ing": ["Cachaça", "Jägermeister", "jus de citron vert", "jus d'ananas", "sirop de cannelle"]},
+{"n": "Mahalo Jalisco", "b": "Tequila", "source": "@lucifffeeerrr", "ing": ["Tequila blanco", "Aperol", "jus d'ananas", "jus de citron vert", "sirop d'orgeat", "sirop de fraise", "bitters Angostura", "solution saline"]},
+{"n": "Mammoth Tusk", "b": "Rhum agricole", "source": "@chaddaustin", "ing": ["Rhum agricole", "Chartreuse verte", "falernum", "jus de citron vert", "jus d'ananas", "sirop d'orgeat", "sirop de fruit de la passion", "bitters Peychaud's (float)"]},
+{"n": "Manhattan Transfer", "b": "Rye", "source": "Phil Ward", "ing": ["Rye whiskey", "Amaro Ramazzotti", "Dry Vermouth", "bitters orange", "zeste d'orange"]},
+{"n": "Michigan Standard", "b": "Rhum", "source": "@jackoelke", "ing": ["Rhum jamaïcain (pot still)", "Amaro Montenegro", "jus de citron vert", "sirop de cannelle"]},
+{"n": "Midnight Stinger", "b": "Bourbon", "source": "@samueljoelross", "ing": ["Bourbon", "Fernet-Branca", "jus de citron", "sirop de sucre (riche)"]},
+{"n": "Midori Sour", "b": "Apéritif", "source": "@jnd3001", "ing": ["Midori (liqueur de melon)", "jus de citron vert", "blanc d'œuf"]},
+{"n": "Miss Scarlet", "b": "Gin", "source": "@mr_douglas", "ing": ["Gin", "Cynar", "grenadine", "jus de citron vert", "bitters Angostura"]},
+{"n": "Missionary's Downfall", "b": "Rhum", "source": "inspiré de @servedbysoberon", "ing": ["Rhum blanc (léger)", "liqueur de pêche (crème de pêche)", "jus d'ananas", "jus de citron vert", "sirop de miel", "menthe fraîche"]},
+{"n": "Modern Medicine", "b": "Bourbon", "source": "@highproofpreacher", "ing": ["Bourbon", "Aperol", "jus de citron", "sirop de sucre demerara (riche)", "bitters Angostura", "Scotch tourbé"]},
+{"n": "Monte-Killer", "b": "Rhum", "source": "@cocktails_with_mike", "ing": ["Amaro Montenegro", "jus d'orange", "jus d'ananas", "crème de coco", "jus de citron vert", "Rhum ananas (Pineapple rum)", "noix de muscade (garniture)"]},
+{"n": "Mr. Pink", "b": "Rhum", "ing": ["Rhum vieux", "jus de citron vert", "Campari", "jus d'ananas", "sirop de sucre", "blanc d'œuf"]},
+{"n": "Mālua", "b": "Tequila", "source": "@skullandcrowntradingco", "ing": ["Tequila reposado", "liqueur de pêche (crème de pêche)", "Dry Curaçao", "jus d'orange", "jus de citron vert", "sirop de fruit de la passion", "menthe fraîche"]},
+{"n": "NAi Tai", "b": "Sans alcool", "source": "Sans alcool", "ing": ["Rhum sans alcool (Ritual)", "jus de citron vert", "sirop d'orgeat", "bitters orange"]},
+{"n": "Naked in the Rain", "b": "Mezcal", "source": "@zgrcocktails", "ing": ["Mezcal", "Aperol", "liqueur de fleur de sureau (St-Germain)", "jus de citron vert"]},
+{"n": "Ned King's Gem", "b": "Cognac", "source": "@thecocktail_king", "ing": ["Cognac", "Rhum jamaïcain", "jus de citron vert", "sirop d'ananas", "bitters Angostura", "cannelle (garniture)"]},
+{"n": "Negroni Tredici", "b": "Gin", "source": "@tobycocktail", "ing": ["Gin", "Sweet Vermouth", "Campari", "Cynar", "bitters orange", "zeste de citron"]},
+{"n": "New Maid", "b": "Vodka", "source": "@samueljoelross", "ing": ["Vodka", "jus de citron vert", "sirop de sucre", "concombre", "menthe fraîche"]},
+{"n": "Not A Pornstar Martini", "b": "Rhum", "source": "@ed_tales", "ing": ["Rhum vieux", "Campari", "jus d'ananas", "jus de citron vert", "sirop de vanille", "sirop de fruit de la passion", "fruit de la passion frais", "Champagne"]},
+{"n": "Old Friend", "b": "Gin", "source": "@mixography", "ing": ["Gin", "liqueur de fleur de sureau (St-Germain)", "Campari (ou autre bitter rouge)", "jus de pamplemousse"]},
+{"n": "Old News", "b": "Gin", "source": "@idlewildbar", "ing": ["Gin", "Amaro Montenegro", "jus de citron", "sirop de sucre", "concombre", "sel"]},
+{"n": "Other Word", "b": "Mezcal", "source": "@mralperin", "ing": ["Mezcal", "Chartreuse jaune", "liqueur de marasquin", "jus de citron vert", "sirop d'agave", "solution saline"]},
+{"n": "Pale Rider", "b": "Tequila", "source": "@hungrybartender", "ing": ["Tequila reposado", "Mezcal", "Cointreau (Triple Sec)", "Dry Vermouth", "bitters Angostura", "bitters orange", "zeste d'orange"]},
+{"n": "Pantheon", "b": "Scotch", "ing": ["Blended Scotch", "Bénédictine", "jus de citron"]},
+{"n": "Party Line", "b": "Tequila", "source": "@jacobgrier", "ing": ["Tequila", "Campari", "Chartreuse jaune", "jus de citron vert", "sirop de miel"]},
+{"n": "Passionfruit Daiquiri", "b": "Rhum", "ing": ["Rhum blanc (léger)", "jus de citron vert", "sirop de sucre", "fruit de la passion frais"]},
+{"n": "Passionfruit Mezcal Margarita", "b": "Tequila", "source": "@servedbysoberon", "ing": ["Tequila blanco", "Mezcal", "Cointreau (Triple Sec)", "jus de citron vert", "sirop d'agave", "fruit de la passion frais"]},
+{"n": "Passionfruit Proposal", "b": "Bourbon", "ing": ["Bourbon", "Aperol", "jus de citron vert", "sirop de fruit de la passion"]},
+{"n": "Peach Fuzz Buzz", "b": "Tequila", "source": "@liberandco", "ing": ["Tequila blanco", "Campari", "jus de citron vert", "sirop de pêche", "sel"]},
+{"n": "Penumbra", "b": "Gin", "source": "@attaboy134", "ing": ["Gin", "Aperol", "jus de citron", "sirop de fruit de la passion", "sirop de miel", "blanc d'œuf"]},
+{"n": "Persephone Sunset", "b": "Sans alcool", "source": "Sans alcool", "ing": ["Wilderton Lustre (distillat sans alcool)", "jus de citron", "grenadine", "sirop de miel", "sirop de sucre demerara (riche)", "vinaigre de xérès"]},
+{"n": "Peruvian 75", "b": "Pisco", "source": "@highproofpreacher", "ing": ["Pisco", "jus de citron vert", "sirop de fruit de la passion", "bitters Angostura", "Prosecco (ou vin mousseux, pour compléter)"]},
+{"n": "Pineapple Blossom", "b": "Bourbon", "source": "@thirstywhale_", "ing": ["Bourbon", "jus d'ananas", "jus de citron", "sirop de sucre", "bitters orange"]},
+{"n": "Pineapple Daiquiri", "b": "Sans alcool", "source": "Sans alcool", "ing": ["Rhum sans alcool (Ritual)", "jus de citron vert", "jus d'ananas", "sirop de sucre demerara (riche)", "bitters tiki"]},
+{"n": "Pineapple Express", "b": "Rhum", "source": "@freddiesarkis23", "ing": ["Rhum ananas (Pineapple rum)", "Rhum agricole", "jus de citron vert", "sirop de sucre"]},
+{"n": "Pink Lady", "b": "Gin", "ing": ["Gin", "Calvados (Apple Brandy)", "jus de citron", "grenadine", "blanc d'œuf"]},
+{"n": "Pisco! Pisco!", "b": "Pisco", "source": "@bee_wendt_", "ing": ["Pisco", "Suze", "jus de citron vert", "sirop de sucre", "concombre"]},
+{"n": "Piña Colada 2.0", "b": "Rhum", "source": "@servedbysoberon", "ing": ["Rhum vieux jamaïcain", "Rhum ananas (Pineapple rum)", "Rhum coco", "jus d'ananas", "jus de citron vert", "crème de coco"]},
+{"n": "Poet's Dream (autre recette)", "b": "Gin", "source": "@shawninverta / @vandell.losangeles", "ing": ["Gin (London Dry)", "Dry Vermouth", "Pisco", "Bénédictine", "liqueur de coing", "solution saline", "zeste de citron"]},
+{"n": "Professor", "b": "Gin", "ing": ["Gin", "jus de citron vert", "grenadine", "absinthe"]},
+{"n": "Purgatory", "b": "Rye", "source": "@tedkilgore", "ing": ["Rye whiskey", "Bénédictine", "Chartreuse verte"]},
+{"n": "Puritan", "b": "Gin", "ing": ["Gin", "Dry Vermouth", "Chartreuse jaune", "bitters orange", "zeste de citron"]},
+{"n": "Pyramid Scheme", "b": "Tequila", "source": "@scottjamesteague", "ing": ["Tequila blanco", "Dry Vermouth", "Amaro Nonino", "Campari", "bitters orange", "zeste d'orange"]},
+{"n": "Queen Elizabeth", "b": "Apéritif", "ing": ["Dry Vermouth", "Bénédictine", "jus de citron vert"]},
+{"n": "Queen's Park Swizzle", "b": "Rhum", "ing": ["Rhum foncé vieux", "jus de citron vert", "sirop de sucre demerara", "menthe fraîche", "bitters Angostura (float)"]},
+{"n": "Rabo de Galo", "b": "Cachaça", "ing": ["Cachaça", "Sweet Vermouth", "Cynar", "zeste de citron vert"]},
+{"n": "Right Hand", "b": "Rhum", "source": "@attaboy_mcilroy", "ing": ["Rhum vieux", "Campari", "Sweet Vermouth", "bitters chocolat"]},
+{"n": "Rosita", "b": "Tequila", "ing": ["Tequila", "Campari", "Dry Vermouth", "Sweet Vermouth", "bitters Angostura", "zeste de citron"]},
+{"n": "Royal Bermuda Yacht Club", "b": "Rhum", "ing": ["Rhum vieux", "Dry Curaçao", "falernum", "jus de citron vert"]},
+{"n": "Scorched Earth", "b": "Cognac", "source": "Nicholas Hearin", "ing": ["Cognac", "Sweet Vermouth", "Cynar", "zeste de citron"]},
+{"n": "Scotch Neg", "b": "Scotch", "source": "@theginpennant", "ing": ["Scotch tourbé", "Bénédictine", "Vermouth Blanc", "Amaro Nonino", "zeste d'orange", "fumée de bois de pommier"]},
+{"n": "Seaport", "b": "Mezcal", "source": "@friendzelwashington", "ing": ["Mezcal", "Chartreuse verte", "jus d'ananas", "jus de citron", "sirop de sucre", "bitters orange"]},
+{"n": "Seven Sins", "b": "Rye", "ing": ["Rye whiskey", "Calvados (Apple Brandy)", "jus de citron", "grenadine", "cannelle (garniture)"]},
+{"n": "Shark Bite", "b": "Rhum", "source": "@empirebrickofgin", "ing": ["Rhum blanc", "Chartreuse jaune", "Blue Curaçao", "jus de citron vert", "sirop d'agave", "grenadine"]},
+{"n": "Silver Monk", "b": "Tequila", "source": "Phil Ward / @deathandcompany", "ing": ["Tequila blanco", "Chartreuse jaune", "jus de citron vert", "sirop de sucre", "menthe fraîche", "concombre", "solution saline"]},
+{"n": "Smokescreen", "b": "Scotch", "source": "@apday", "ing": ["Blended Scotch", "Scotch tourbé (Islay)", "Chartreuse verte", "jus de citron vert", "sirop de sucre", "menthe fraîche"]},
+{"n": "Snap Out Of It", "b": "Tequila", "source": "@notjustabartender", "ing": ["Tequila blanco", "jus d'ananas", "jus de citron vert", "sirop de gingembre"]},
+{"n": "Southside", "b": "Gin", "ing": ["Gin", "jus de citron vert", "sirop de sucre", "menthe fraîche"]},
+{"n": "Spaghetti Western", "b": "Tequila", "source": "@gonzmeier / @deathandcompany", "ing": ["Tequila reposado", "Amaro Nonino", "Mezcal", "bitters orange", "zeste de pamplemousse"]},
+{"n": "Special Forces", "b": "Gin", "source": "@samueljoelross", "ing": ["Gin (navy strength)", "Sherry fino (sec)", "jus de citron", "sirop d'orgeat", "absinthe"]},
+{"n": "Spring Blossom", "b": "Mezcal", "source": "Gordan Bellaver", "ing": ["Mezcal", "Suze", "Vermouth Blanc", "bitters chocolat (Xocolatl Mole)", "zeste de pamplemousse"]},
+{"n": "Stingray", "b": "Scotch", "source": "@oneminutemixology", "ing": ["Scotch tourbé (Islay)", "Brancamenta", "zeste de citron"]},
+{"n": "Strawberry Crusher", "b": "Rhum overproof", "source": "@highproofpreacher", "ing": ["Rhum overproof blanc jamaïcain", "Chartreuse jaune", "jus de citron vert", "sirop de fraise", "absinthe", "bitters tiki"]},
+{"n": "Strawberry Margarita", "b": "Tequila", "ing": ["Tequila blanco", "jus de citron vert", "sirop de fraise", "solution saline"]},
+{"n": "Tarzan", "b": "Gin", "source": "@zgrcocktails", "ing": ["Gin", "Campari", "jus d'ananas", "jus de citron", "sirop de sucre", "soda"]},
+{"n": "Tequila Gumption", "b": "Tequila", "source": "Phil Ward", "ing": ["Tequila blanco", "Mezcal", "liqueur de marasquin", "bitters Angostura", "bitters orange", "zeste de citron"]},
+{"n": "The Bering Strait", "b": "Gin", "source": "@theginpennant", "ing": ["Gin (London Dry)", "Blended Scotch", "Chartreuse jaune", "bitters orange", "solution saline", "zeste d'orange"]},
+{"n": "The Contessa", "b": "Gin", "source": "@jdgertsen", "ing": ["Gin", "Dry Vermouth", "Aperol", "zeste de citron"]},
+{"n": "The Decennium", "b": "Rhum", "source": "@thecocktail.blog", "ing": ["Rhum vieux", "Sweet Vermouth", "amaretto", "bitters Angostura", "zeste d'orange"]},
+{"n": "The Downline", "b": "Bourbon", "source": "@onesipclub (original)", "ing": ["Bourbon", "Dry Vermouth", "Cynar", "Averna (amaro)", "bitters Angostura"]},
+{"n": "The Duchess", "b": "Aquavit", "ing": ["Aquavit", "Vermouth Blanc", "Sherry fino (sec)", "zeste de citron (garniture)"]},
+{"n": "The Monroe", "b": "Gin", "source": "@scottjamesteague", "ing": ["Gin", "crème de pêche", "sirop d'orgeat", "bitters Peychaud's", "bitters orange", "soda (pour compléter)"]},
+{"n": "The Penultimate Word", "b": "Bourbon", "source": "@dannytapenade", "ing": ["Bourbon", "Averna (amaro)", "liqueur de pêche (crème de pêche)", "jus de citron", "zeste de citron"]},
+{"n": "The Sexpert", "b": "Pisco", "source": "@smugglerscovesf", "ing": ["Pisco", "Gin", "falernum", "jus de citron", "sirop de fruit de la passion", "bitters Burlesque"]},
+{"n": "This Bitter Pill", "b": "Rhum", "ing": ["Rhum ananas (Pineapple rum)", "Amaro Montenegro", "Campari", "bitters orange"]},
+{"n": "Three Dots and a Dash", "b": "Rhum agricole", "ing": ["Rhum agricole", "Rhum vieux demerara", "Dry Curaçao", "falernum", "allspice dram", "jus de citron vert", "sirop de miel", "bitters Angostura", "cerises Amarena Fabbri (garniture)"]},
+{"n": "Thumbs Up", "b": "Gin", "source": "@attaboy_mcilroy", "ing": ["Gin", "Aperol", "Chartreuse verte", "liqueur de marasquin", "jus de citron vert", "zeste de citron"]},
+{"n": "Tia Juano", "b": "Tequila", "ing": ["Tequila blanco", "Dry Vermouth", "Campari", "zeste d'orange"]},
+{"n": "Timberline", "b": "Gin", "source": "@zgrcocktails", "ing": ["Gin", "Braulio (amaro)", "Vermouth Blanc", "absinthe", "solution saline", "zeste de pamplemousse"]},
+{"n": "Tipperary", "b": "Irish", "ing": ["Irish whiskey", "Sweet Vermouth", "Chartreuse verte", "bitters Angostura", "zeste d'orange"]},
+{"n": "Trap Door", "b": "Irish", "source": "@zgrcocktails", "ing": ["Irish whiskey", "Campari", "Vermouth Blanc", "zeste de citron"]},
+{"n": "Triple Crown", "b": "Bourbon", "source": "@jay_max_zim", "ing": ["Bourbon", "Amaro Montenegro", "liqueur de pamplemousse (crème de pamplemousse)", "jus de citron"]},
+{"n": "Triple Greens", "b": "Gin", "source": "@servedbysoberon", "ing": ["Gin", "Chartreuse verte", "Midori (liqueur de melon)", "jus de citron vert", "sirop de sucre", "absinthe", "agent moussant"]},
+{"n": "Tropical Gaze", "b": "Rhum", "source": "@liberandco", "ing": ["Rhum vieux", "Rhum overproof jamaïcain", "Apricot Brandy (liqueur d'abricot)", "jus de citron vert", "sirop de fruit de la passion", "bitters Angostura"]},
+{"n": "Tu Jardín", "b": "Scotch", "source": "@bad_birdy", "ing": ["Scotch whisky (single malt)", "Rhum vieux", "jus de citron", "sirop de cannelle", "sirop de miel", "fruit de la passion frais", "menthe fraîche", "solution saline"]},
+{"n": "Turkey Legs", "b": "Calvados", "source": "@mixfit4 / @prizefighterbar", "ing": ["Calvados", "allspice dram", "jus de citron vert", "sirop de miel", "Rhum foncé blackstrap"]},
+{"n": "Twelve Mile Limit", "b": "Rhum overproof", "ing": ["Rhum overproof blanc", "Rye whiskey", "Cognac", "jus de citron", "grenadine"]},
+{"n": "Ultima Palabra", "b": "Mezcal", "source": "@cocktailsinrome", "ing": ["Mezcal", "Chartreuse verte", "liqueur de marasquin", "jus de citron vert", "jus d'ananas"]},
+{"n": "Uptown Daiquiri", "b": "Rhum", "source": "Michael McCollum / @attaboynashville", "ing": ["Rhum blanc", "Bénédictine", "jus de citron", "jus d'ananas", "sirop de canne", "absinthe (rinçage)"]},
+{"n": "Water Lily", "b": "Gin", "ing": ["Gin", "Cointreau (Triple Sec)", "crème de violette", "jus de citron", "zeste d'orange"]},
+{"n": "Western Oasis", "b": "Bourbon", "source": "@she_thebartender", "ing": ["Bourbon", "Aperol", "jus d'ananas", "jus de citron vert"]},
+{"n": "What The Dickens", "b": "Cognac", "source": "@flaskandcannon", "ing": ["Cognac", "Rhum ananas (Pineapple rum)", "falernum", "allspice dram", "jus de citron vert", "sirop de fruit de la passion"]},
+{"n": "Widow's Kiss", "b": "Calvados", "ing": ["Applejack (Calvados)", "Cognac", "Bénédictine", "Chartreuse jaune"]},
+{"n": "Yale Cocktail", "b": "Gin", "ing": ["Gin", "Dry Vermouth", "liqueur de marasquin", "bitters orange", "zeste de citron"]},
+{"n": "Zephyr", "b": "Gin", "source": "Benjamin Schwartz", "ing": ["Gin", "Cocchi Americano (Lillet Blanc)", "Chartreuse verte", "zeste de citron"]},
+{"n": "Zyzzyva", "b": "Gin", "source": "@superwolf_", "ing": ["Gin", "Chartreuse verte", "jus de citron vert", "sirop de gingembre"]}
+];
+const CARNET_DOSAGES = {
+  "100 Year Old Cigar": {"dosages": [{"i": "Rhum vieux", "q": "1.75 oz"}, {"i": "Bénédictine", "q": "0.5 oz"}, {"i": "Cynar", "q": "0.5 oz"}, {"i": "Scotch tourbé", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Absinthe", "q": "rinçage"}]},
+  "1910": {"dosages": [{"i": "Punt e Mes", "q": "1 oz"}, {"i": "Mezcal", "q": "0.75 oz"}, {"i": "Cognac", "q": "0.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.5 oz"}, {"i": "Bitters Peychaud's", "q": "2 dashes"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Act of Pardon": {"dosages": [{"i": "Bourbon", "q": "1.5 oz"}, {"i": "Rhum jamaïcain (pot still)", "q": "0.5 oz"}, {"i": "Sherry Pedro Ximénez", "q": "0.5 oz"}, {"i": "Bitters orange", "q": "2 dashes"}]},
+  "Adam's Words": {"dosages": [{"i": "Rhum overproof jamaïcain", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Liqueur de gingembre", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}]},
+  "Allspice Old Fashioned": {"dosages": [{"i": "Rye whiskey", "q": "2 oz"}, {"i": "Allspice dram", "q": "1 cuillère à café"}, {"i": "Sirop de sucre demerara", "q": "1 cuillère à café"}, {"i": "Zestes de citron et d'orange", "q": "huiles"}]},
+  "Amaretto Sour": {"dosages": [{"i": "Amaretto", "q": "1.5 oz"}, {"i": "Bourbon (cask strength)", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "1 oz"}, {"i": "Sirop de sucre (riche)", "q": "1 cuillère à café"}, {"i": "Blanc d'œuf (ou agent moussant)", "q": "—"}]},
+  "Amaro di Cocco": {"dosages": [{"i": "Rhum vieux jamaïcain", "q": "1 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Sweet Vermouth", "q": "0.75 oz"}, {"i": "Jus d'ananas", "q": "0.75 oz"}, {"i": "Crème de coco", "q": "0.75 oz"}, {"i": "Rhum jamaïcain (pot still)", "q": "0.25 oz (float)"}]},
+  "Amor Amore": {"dosages": [{"i": "Rye whiskey", "q": "1.5 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Amaro Ramazzotti", "q": "0.75 oz"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Art of Choke": {"dosages": [{"i": "Rhum blanc jamaïcain", "q": "1 oz"}, {"i": "Cynar", "q": "1 oz"}, {"i": "Chartreuse verte", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "0.25 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Menthe fraîche", "q": "pour remuer"}]},
+  "Artichoke Hold": {"dosages": [{"i": "Rhum overproof jamaïcain", "q": "0.75 oz"}, {"i": "Cynar", "q": "0.75 oz"}, {"i": "Liqueur de fleur de sureau (St-Germain)", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.5 oz"}]},
+  "Atomizer": {"dosages": [{"i": "Gin", "q": "1.33 oz"}, {"i": "Rhum overproof blanc jamaïcain", "q": "0.5 oz"}, {"i": "Chartreuse verte", "q": "1 cuillère à café"}, {"i": "Jus de citron", "q": "0.67 oz"}, {"i": "Sirop de sucre", "q": "0.67 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}]},
+  "Awkward Silence": {"dosages": [{"i": "Rhum vieux", "q": "2 oz"}, {"i": "Bitter bianco", "q": "0.5 oz"}, {"i": "Amaro Ramazzotti", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "4 dashes"}, {"i": "Bitters orange", "q": "4 dashes"}]},
+  "Bad Date": {"dosages": [{"i": "Tequila blanco", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "0.5 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Suze", "q": "0.5 oz"}, {"i": "Absinthe", "q": "2 dashes"}]},
+  "Beach House": {"dosages": [{"i": "Tequila blanco", "q": "1 oz"}, {"i": "Mezcal", "q": "0.5 oz"}, {"i": "Aperol", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Sirop de fruit de la passion", "q": "1 cuillère à café"}]},
+  "Been Here Before": {"dosages": [{"i": "Gin (dry)", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "0.5 oz"}, {"i": "Chartreuse jaune", "q": "0.25 oz"}, {"i": "Cocchi Americano (Lillet Blanc)", "q": "0.25 oz"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Solution saline", "q": "8 gouttes"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Best Friend": {"dosages": [{"i": "Mezcal", "q": "1.5 oz"}, {"i": "Campari", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de cannelle", "q": "0.5 oz"}]},
+  "Better Judgement": {"dosages": [{"i": "Tequila reposado", "q": "2 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.5 oz"}, {"i": "Cynar", "q": "0.75 oz (float)"}]},
+  "Between the Sheets": {"dosages": [{"i": "Cognac", "q": "1 oz"}, {"i": "Rhum vieux jamaïcain", "q": "1 oz"}, {"i": "Dry Curaçao", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de gomme demerara", "q": "1 cuillère à café"}]},
+  "Big Divorced Dad Vibes": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de gingembre", "q": "0.75 oz"}, {"i": "Menthe fraîche", "q": "8-10 feuilles"}, {"i": "Ginger beer", "q": "1.5 oz"}, {"i": "Bitters Angostura", "q": "float"}, {"i": "Scotch tourbé", "q": "brume"}]},
+  "Birds of a Feather": {"dosages": [{"i": "Pisco", "q": "1 oz"}, {"i": "Rhum blanc (léger)", "q": "0.5 oz"}, {"i": "Falernum", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Jus d'ananas", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.25 oz"}]},
+  "Bitter Summer": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Campari", "q": "0.25 oz"}, {"i": "Jus de pamplemousse", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Sirop de fruit de la passion", "q": "1 cuillère de bar"}, {"i": "Menthe fraîche", "q": "6-8 feuilles"}]},
+  "Bobby Burns": {"dosages": [{"i": "Scotch whisky", "q": "2 oz"}, {"i": "Sweet Vermouth", "q": "0.75 oz"}, {"i": "Bénédictine", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Brooklyn's Finest": {"dosages": [{"i": "Cognac", "q": "1 oz"}, {"i": "Rye whiskey", "q": "1 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Falernum", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Cacao Black Manhattan": {"dosages": [{"i": "Rye whiskey", "q": "2 oz"}, {"i": "Amaro Montenegro", "q": "1 oz"}, {"i": "Crème de cacao", "q": "0.5 oz"}, {"i": "Bitters chocolat (cacao)", "q": "3 dashes"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Can't Talk": {"dosages": [{"i": "Vodka", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "0.5 oz"}, {"i": "Crème de cassis", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.5 oz"}]},
+  "Canary Swizzle": {"dosages": [{"i": "Rhum agricole", "q": "1 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Liqueur de fruit de la passion", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.5 oz"}, {"i": "Noix de muscade", "q": "garniture"}]},
+  "Carnival Time": {"dosages": [{"i": "Cachaça", "q": "1.5 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de gingembre", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Vin rouge", "q": "0.5 oz (float)"}]},
+  "Ce Soir": {"dosages": [{"i": "Cognac", "q": "2 oz"}, {"i": "Cynar", "q": "0.75 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Champs Élysées": {"dosages": [{"i": "Cognac", "q": "1.5 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}]},
+  "Cin-Cyn": {"dosages": [{"i": "Cynar", "q": "1 oz"}, {"i": "Gin", "q": "1 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Clarified Saturn": {"dosages": [{"i": "Gin", "q": "2.5 oz"}, {"i": "Rhum overproof blanc", "q": "0.75 oz"}, {"i": "Falernum", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "1.5 oz"}, {"i": "Sirop de fruit de la passion", "q": "1.5 oz"}, {"i": "Sirop d'orgeat", "q": "0.75 oz"}, {"i": "Lait (pour clarifier)", "q": "2 oz"}, {"i": "Gin (après clarification)", "q": "2.5 oz"}, {"i": "Extrait de pois bleu", "q": "optionnel"}]},
+  "Cobble Hill": {"dosages": [{"i": "Rye whiskey", "q": "2 oz"}, {"i": "Amaro Montenegro", "q": "0.5 oz"}, {"i": "Dry Vermouth", "q": "0.5 oz"}, {"i": "Concombre", "q": "2 tranches"}]},
+  "Corpse Reviver No. 5": {"dosages": [{"i": "Tequila", "q": "0.75 oz"}, {"i": "Cocchi Americano (Lillet Blanc)", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop d'ananas", "q": "0.75 oz"}, {"i": "Absinthe", "q": "brume"}]},
+  "Country Life #2": {"dosages": [{"i": "Bourbon", "q": "1.25 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Rhum jamaïcain", "q": "0.75 oz"}, {"i": "Bitters Angostura", "q": "3 dashes"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Crop Top": {"dosages": [{"i": "Gin", "q": "0.75 oz"}, {"i": "Amaro Montenegro", "q": "0.75 oz"}, {"i": "Liqueur de pamplemousse (crème de pamplemousse)", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}]},
+  "Daiquilroy": {"dosages": [{"i": "Rhum vieux", "q": "2 oz"}, {"i": "Jus d'ananas", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}]},
+  "Daiquiwi": {"dosages": [{"i": "Rhum (blend)", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.67 oz"}, {"i": "Kiwi frais en dés", "q": "0.5"}]},
+  "Dead Man's Hand": {"dosages": [{"i": "Bourbon", "q": "1.5 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Campari", "q": "0.5 oz"}, {"i": "Punt e Mes", "q": "0.5 oz"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Derby Bois": {"dosages": [{"i": "Bourbon (100 proof)", "q": "1.5 oz"}, {"i": "Amaro Montenegro", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de cannelle", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "float"}]},
+  "Devil's Haircut": {"dosages": [{"i": "Amaro Ramazzotti", "q": "1.5 oz"}, {"i": "Blended Scotch", "q": "1 oz"}, {"i": "Jus d'ananas", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop d'orgeat", "q": "0.5 oz"}, {"i": "Bitters tiki", "q": "1 dash"}]},
+  "Devil's Whisper": {"dosages": [{"i": "Rhum overproof jamaïcain", "q": "1 oz"}, {"i": "Braulio (amaro)", "q": "1 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Calvados (Apple Brandy)", "q": "0.5 oz"}, {"i": "Zeste de pamplemousse", "q": "huiles"}]},
+  "Disgruntled Bee": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Amaro Nonino", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.75 oz"}]},
+  "Division Bell": {"dosages": [{"i": "Mezcal", "q": "1 oz"}, {"i": "Aperol", "q": "0.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Zeste de pamplemousse", "q": "huiles"}]},
+  "Dublin Minstrel": {"dosages": [{"i": "Irish whiskey", "q": "1 oz"}, {"i": "Chartreuse verte", "q": "0.67 oz"}, {"i": "Liqueur de marasquin", "q": "0.67 oz"}, {"i": "Jus de citron vert", "q": "0.67 oz"}]},
+  "Edge Of Tomorrow": {"dosages": [{"i": "Vodka", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de cannelle", "q": "0.75 oz"}, {"i": "Brancamenta", "q": "0.75 cuillère à café"}]},
+  "Eeyore's Requiem": {"dosages": [{"i": "Campari", "q": "1.5 oz"}, {"i": "Vermouth Blanc", "q": "1 oz"}, {"i": "Gin", "q": "0.5 oz"}, {"i": "Cynar", "q": "0.25 oz"}, {"i": "Fernet-Branca", "q": "0.25 oz"}, {"i": "Bitters orange", "q": "2 dashes"}]},
+  "Epimetheus": {"dosages": [{"i": "Gin (dry)", "q": "2 oz"}, {"i": "Falernum", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.75-1 oz"}, {"i": "Sirop de gingembre", "q": "0.5 oz"}]},
+  "Famiglia Reale": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Campari", "q": "1 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Champagne", "q": "1 oz"}, {"i": "Zeste de pamplemousse", "q": "huiles"}]},
+  "Fire and Rain": {"dosages": [{"i": "Rye whiskey", "q": "1.5 oz"}, {"i": "Amaro Nonino", "q": "0.75 oz"}, {"i": "Scotch tourbé", "q": "0.25 oz"}, {"i": "Jus de citron", "q": "0.5 oz"}, {"i": "Sirop de cannelle", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Firebrand": {"dosages": [{"i": "Bourbon", "q": "1.5 oz"}, {"i": "Fernet-Branca", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de gingembre", "q": "0.75 oz"}, {"i": "Menthe fraîche", "q": "6-8 feuilles"}]},
+  "First Word": {"dosages": [{"i": "Gin", "q": "1.25 oz"}, {"i": "Dry Vermouth", "q": "0.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.75 oz"}, {"i": "Aperol", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}]},
+  "Free Rider": {"dosages": [{"i": "Rhum demerara overproof (151 proof)", "q": "1 oz"}, {"i": "Bénédictine", "q": "1 oz"}, {"i": "Fernet-Branca", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "1.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre demerara", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}]},
+  "French Gimlet": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Liqueur de fleur de sureau (St-Germain)", "q": "1.5 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}]},
+  "French Pearl": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Absinthe", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.75 oz"}, {"i": "Menthe fraîche", "q": "10-12 feuilles"}]},
+  "Frozen in a Starry Void": {"dosages": [{"i": "Rye whiskey", "q": "0.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.75 oz"}, {"i": "Allspice dram", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}]},
+  "Ginger Ayo": {"dosages": [{"i": "Sirop de gingembre épicé", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de sucre demerara (riche)", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Soda (pour compléter)", "q": "6 oz"}]},
+  "Gun Metal Blue": {"dosages": [{"i": "Mezcal", "q": "1.5 oz"}, {"i": "Blue Curaçao", "q": "0.5 oz"}, {"i": "Liqueur de pêche (crème de pêche)", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de cannelle", "q": "0.25 oz"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Heart Throb": {"dosages": [{"i": "Rhum vieux", "q": "2 oz"}, {"i": "Liqueur de pamplemousse (crème de pamplemousse rose)", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de cannelle", "q": "0.5 oz"}]},
+  "Highland Sazerac": {"dosages": [{"i": "Cognac", "q": "1.5 oz"}, {"i": "Scotch whisky (Speyside)", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Bitters Peychaud's", "q": "3 dashes"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Chartreuse verte", "q": "rinçage"}]},
+  "Honey Basil Collins": {"dosages": [{"i": "Gin (ou Vodka)", "q": "2 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.75 oz"}, {"i": "Basilic frais", "q": "4-6 grandes feuilles"}, {"i": "Soda (pour compléter)", "q": "2-3 oz"}]},
+  "Honey Moon": {"dosages": [{"i": "Calvados (Apple Brandy)", "q": "0.75 oz"}, {"i": "Bénédictine", "q": "0.75 oz"}, {"i": "Dry Curaçao", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Industry Sour": {"dosages": [{"i": "Fernet-Branca", "q": "1 oz"}, {"i": "Chartreuse verte", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de sucre", "q": "1 oz"}]},
+  "Inside the Sun": {"dosages": [{"i": "Cachaça", "q": "1 oz"}, {"i": "Amaro Montenegro", "q": "1 oz"}, {"i": "Liqueur de marasquin", "q": "0.5 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "1 oz"}, {"i": "Sirop de gingembre", "q": "0.5 oz"}, {"i": "Bitters orange", "q": "2 dashes"}, {"i": "Bitters Peychaud's", "q": "float"}]},
+  "Invisible Hand": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Campari", "q": "1 oz"}, {"i": "Apricot Brandy (liqueur d'abricot)", "q": "0.5 oz"}, {"i": "Bitters chocolat", "q": "1 dash"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Island Wine": {"dosages": [{"i": "Vermouth Blanc", "q": "2.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "3-4 dashes"}, {"i": "Fruit de la passion frais", "q": "0.5"}]},
+  "Jack & Bone": {"dosages": [{"i": "Rhum jamaïcain", "q": "1.5 oz"}, {"i": "Cynar", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.5 oz"}]},
+  "Juan José": {"dosages": [{"i": "Gin", "q": "1.25 oz"}, {"i": "Dry Vermouth", "q": "0.75 oz"}, {"i": "Rhum jamaïcain", "q": "0.25 oz"}, {"i": "Crème de pêche", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}]},
+  "Jungle Stars": {"dosages": [{"i": "Cognac", "q": "2 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Liqueur d'ananas", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de gingembre", "q": "0.33-0.5 oz"}]},
+  "Jungle Word": {"dosages": [{"i": "Rhum ananas (Pineapple rum)", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Campari", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Jus d'ananas", "q": "0.25 oz"}]},
+  "Juschu": {"dosages": [{"i": "Tequila blanco", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.75 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}]},
+  "Kill-Devil": {"dosages": [{"i": "Rhum agricole blanc", "q": "2 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Sirop de sucre demerara (riche)", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "3 dashes"}, {"i": "Rhum overproof blanc jamaïcain", "q": "5 gouttes"}, {"i": "Zeste de citron vert flambé", "q": "garniture"}]},
+  "Laphroaig Project": {"dosages": [{"i": "Chartreuse verte", "q": "1 oz"}, {"i": "Scotch tourbé (Laphroaig)", "q": "0.5 oz"}, {"i": "Liqueur de marasquin", "q": "0.5 oz"}, {"i": "Chartreuse jaune", "q": "0.25 oz"}, {"i": "Jus de citron", "q": "1 oz"}, {"i": "Bitters pêche", "q": "2 dashes"}]},
+  "Last Brat": {"dosages": [{"i": "Mezcal", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Liqueur de melon", "q": "0.75 oz"}, {"i": "Jus d'ananas acidifié", "q": "0.75 oz"}]},
+  "Last Buzz": {"dosages": [{"i": "Gin", "q": "0.75 oz"}, {"i": "Cynar", "q": "0.75 oz"}, {"i": "Chartreuse jaune", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.25 oz"}, {"i": "Solution saline", "q": "3-5 gouttes"}]},
+  "Left Hand": {"dosages": [{"i": "Bourbon", "q": "1.5 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Sweet Vermouth", "q": "0.75 oz"}, {"i": "Bitters chocolat", "q": "2 dashes"}]},
+  "Lightning Bug": {"dosages": [{"i": "Mezcal", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de gingembre", "q": "0.75 oz"}]},
+  "Liquid Swords": {"dosages": [{"i": "Rye whiskey", "q": "1.5 oz"}, {"i": "Aperol", "q": "0.5 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Dry Curaçao", "q": "0.5 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Little Italy": {"dosages": [{"i": "Rye whiskey", "q": "2 oz"}, {"i": "Sweet Vermouth", "q": "0.75 oz"}, {"i": "Cynar", "q": "0.5 oz"}]},
+  "Made To Measure": {"dosages": [{"i": "Rye whiskey", "q": "1 oz"}, {"i": "Cognac", "q": "1 oz"}, {"i": "Sirop d'érable", "q": "1 cuillère à café"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Bitters Peychaud's", "q": "2 dashes"}, {"i": "Zestes de citron et d'orange", "q": "huiles"}]},
+  "Maelstrom": {"dosages": [{"i": "Cachaça", "q": "1 oz"}, {"i": "Jägermeister", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "0.5 oz"}, {"i": "Sirop de cannelle", "q": "0.5 oz"}]},
+  "Mahalo Jalisco": {"dosages": [{"i": "Tequila blanco", "q": "1.5 oz"}, {"i": "Aperol", "q": "0.75 oz"}, {"i": "Jus d'ananas", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.25 oz"}, {"i": "Sirop de fraise", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Solution saline", "q": "3 gouttes"}]},
+  "Mammoth Tusk": {"dosages": [{"i": "Rhum agricole", "q": "1.5 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Falernum", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Jus d'ananas", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.5 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.5 oz"}, {"i": "Bitters Peychaud's", "q": "float"}]},
+  "Manhattan Transfer": {"dosages": [{"i": "Rye whiskey", "q": "1.5 oz"}, {"i": "Amaro Ramazzotti", "q": "1 oz"}, {"i": "Dry Vermouth", "q": "1 oz"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Michigan Standard": {"dosages": [{"i": "Rhum jamaïcain (pot still)", "q": "1 oz"}, {"i": "Amaro Montenegro", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de cannelle", "q": "0.5 oz"}]},
+  "Midnight Stinger": {"dosages": [{"i": "Bourbon", "q": "1 oz"}, {"i": "Fernet-Branca", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre (riche)", "q": "0.5 oz"}]},
+  "Midori Sour": {"dosages": [{"i": "Midori (liqueur de melon)", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Blanc d'œuf", "q": "1"}]},
+  "Miss Scarlet": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Cynar", "q": "0.25 oz"}, {"i": "Grenadine", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}]},
+  "Missionary's Downfall": {"dosages": [{"i": "Rhum blanc (léger)", "q": "1 oz"}, {"i": "Liqueur de pêche (crème de pêche)", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de miel", "q": "0.33 oz"}, {"i": "Menthe fraîche", "q": "6-8 feuilles"}]},
+  "Modern Medicine": {"dosages": [{"i": "Bourbon", "q": "1.5 oz"}, {"i": "Aperol", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre demerara (riche)", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Scotch tourbé", "q": "0.25 oz (float)"}]},
+  "Monte-Killer": {"dosages": [{"i": "Amaro Montenegro", "q": "2 oz"}, {"i": "Jus d'orange", "q": "1.5 oz"}, {"i": "Jus d'ananas", "q": "0.75 oz"}, {"i": "Crème de coco", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Rhum ananas (Pineapple rum)", "q": "1 oz (float)"}, {"i": "Noix de muscade", "q": "garniture"}]},
+  "Mr. Pink": {"dosages": [{"i": "Rhum vieux", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Campari", "q": "0.25 oz"}, {"i": "Jus d'ananas", "q": "0.25 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Blanc d'œuf", "q": "1"}]},
+  "Mālua": {"dosages": [{"i": "Tequila reposado", "q": "2 oz"}, {"i": "Liqueur de pêche (crème de pêche)", "q": "0.5 oz"}, {"i": "Dry Curaçao", "q": "0.5 oz"}, {"i": "Jus d'orange", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.25 oz"}, {"i": "Menthe fraîche", "q": "8-10 feuilles"}]},
+  "NAi Tai": {"dosages": [{"i": "Rhum sans alcool (Ritual)", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.5 oz"}, {"i": "Bitters orange", "q": "2 dashes"}]},
+  "Naked in the Rain": {"dosages": [{"i": "Mezcal", "q": "0.75 oz"}, {"i": "Aperol", "q": "0.75 oz"}, {"i": "Liqueur de fleur de sureau (St-Germain)", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}]},
+  "Ned King's Gem": {"dosages": [{"i": "Cognac", "q": "1 oz"}, {"i": "Rhum jamaïcain", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'ananas", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Cannelle", "q": "garniture"}]},
+  "Negroni Tredici": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Campari", "q": "0.5 oz"}, {"i": "Cynar", "q": "0.5 oz"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "New Maid": {"dosages": [{"i": "Vodka", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de sucre", "q": "0.75 oz"}, {"i": "Concombre", "q": "2 rondelles"}, {"i": "Menthe fraîche", "q": "6-8 feuilles"}]},
+  "Not A Pornstar Martini": {"dosages": [{"i": "Rhum vieux", "q": "1.75 oz"}, {"i": "Campari", "q": "0.33 oz"}, {"i": "Jus d'ananas", "q": ">1 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de vanille", "q": "0.33 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.33 oz"}, {"i": "Fruit de la passion frais", "q": "0.5"}, {"i": "Champagne", "q": "à côté"}]},
+  "Old Friend": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Liqueur de fleur de sureau (St-Germain)", "q": "0.5 oz"}, {"i": "Campari (ou autre bitter rouge)", "q": "0.33 oz"}, {"i": "Jus de pamplemousse", "q": "0.75 oz"}]},
+  "Old News": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Amaro Montenegro", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.75 oz"}, {"i": "Concombre", "q": "2-3 tranches"}, {"i": "Sel", "q": "1 pincée"}]},
+  "Other Word": {"dosages": [{"i": "Mezcal", "q": "1.5 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Liqueur de marasquin", "q": "1 cuillère à café"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'agave", "q": "1 cuillère à café"}, {"i": "Solution saline", "q": "2 gouttes"}]},
+  "Pale Rider": {"dosages": [{"i": "Tequila reposado", "q": "1.5 oz"}, {"i": "Mezcal", "q": "0.5 oz"}, {"i": "Cointreau (Triple Sec)", "q": "0.5 oz"}, {"i": "Dry Vermouth", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Bitters orange", "q": "2 dashes"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Pantheon": {"dosages": [{"i": "Blended Scotch", "q": "1.5 oz"}, {"i": "Bénédictine", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}]},
+  "Party Line": {"dosages": [{"i": "Tequila", "q": "1.5 oz"}, {"i": "Campari", "q": "0.5 oz"}, {"i": "Chartreuse jaune", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de miel", "q": "0.5 oz"}]},
+  "Passionfruit Daiquiri": {"dosages": [{"i": "Rhum blanc (léger)", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Fruit de la passion frais", "q": "1"}]},
+  "Passionfruit Mezcal Margarita": {"dosages": [{"i": "Tequila blanco", "q": "1 oz"}, {"i": "Mezcal", "q": "1 oz"}, {"i": "Cointreau (Triple Sec)", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'agave", "q": "0.25 oz"}, {"i": "Fruit de la passion frais", "q": "0.5"}]},
+  "Passionfruit Proposal": {"dosages": [{"i": "Bourbon", "q": "1.5 oz"}, {"i": "Aperol", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.5 oz"}]},
+  "Peach Fuzz Buzz": {"dosages": [{"i": "Tequila blanco", "q": "2 oz"}, {"i": "Campari", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de pêche", "q": "0.75 oz"}, {"i": "Sel", "q": "1 pincée"}]},
+  "Penumbra": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Aperol", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.75 cuillère à café"}, {"i": "Blanc d'œuf", "q": "1"}]},
+  "Persephone Sunset": {"dosages": [{"i": "Wilderton Lustre (distillat sans alcool)", "q": "1.5 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Grenadine", "q": "0.5 oz"}, {"i": "Sirop de miel", "q": "0.25 oz"}, {"i": "Sirop de sucre demerara (riche)", "q": "0.25 oz"}, {"i": "Vinaigre de xérès", "q": "1 cuillère de bar"}]},
+  "Peruvian 75": {"dosages": [{"i": "Pisco", "q": "1.5 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Prosecco (ou vin mousseux, pour compléter)", "q": "3 oz"}]},
+  "Pineapple Blossom": {"dosages": [{"i": "Bourbon", "q": "2 oz"}, {"i": "Jus d'ananas", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.75 oz"}, {"i": "Bitters orange", "q": "2 dashes"}]},
+  "Pineapple Daiquiri": {"dosages": [{"i": "Rhum sans alcool (Ritual)", "q": "1.5 oz"}, {"i": "Jus de citron vert", "q": "1.5 oz"}, {"i": "Jus d'ananas", "q": "1 oz"}, {"i": "Sirop de sucre demerara (riche)", "q": "0.5 oz"}, {"i": "Bitters tiki", "q": "10 gouttes"}]},
+  "Pineapple Express": {"dosages": [{"i": "Rhum ananas (Pineapple rum)", "q": "1.5 oz"}, {"i": "Rhum agricole", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}]},
+  "Pink Lady": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Calvados (Apple Brandy)", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Grenadine", "q": "0.5 oz"}, {"i": "Blanc d'œuf", "q": "1"}]},
+  "Pisco! Pisco!": {"dosages": [{"i": "Pisco", "q": "1.5 oz"}, {"i": "Suze", "q": "0.33 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Concombre", "q": "2 rondelles"}]},
+  "Piña Colada 2.0": {"dosages": [{"i": "Rhum vieux jamaïcain", "q": "1 oz"}, {"i": "Rhum ananas (Pineapple rum)", "q": "0.75 oz"}, {"i": "Rhum coco", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Crème de coco", "q": "0.75 oz"}]},
+  "Poet's Dream (autre recette)": {"dosages": [{"i": "Gin (London Dry)", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "0.75 oz"}, {"i": "Pisco", "q": "0.5 oz"}, {"i": "Bénédictine", "q": "0.75 cuillère à café"}, {"i": "Liqueur de coing", "q": "0.75 cuillère à café"}, {"i": "Solution saline", "q": "1 dash"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Professor": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Grenadine", "q": "0.75 oz"}, {"i": "Absinthe", "q": "2 dashes"}]},
+  "Purgatory": {"dosages": [{"i": "Rye whiskey", "q": "2.5 oz"}, {"i": "Bénédictine", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}]},
+  "Puritan": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Dry Vermouth", "q": "1 oz"}, {"i": "Chartreuse jaune", "q": "0.33 oz"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Pyramid Scheme": {"dosages": [{"i": "Tequila blanco", "q": "2 oz"}, {"i": "Dry Vermouth", "q": "1 oz"}, {"i": "Amaro Nonino", "q": "0.5 oz"}, {"i": "Campari", "q": "0.25 oz"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Queen Elizabeth": {"dosages": [{"i": "Dry Vermouth", "q": "1.5 oz"}, {"i": "Bénédictine", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}]},
+  "Queen's Park Swizzle": {"dosages": [{"i": "Rhum foncé vieux", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre demerara", "q": "0.5 oz"}, {"i": "Menthe fraîche", "q": "8-10 feuilles"}, {"i": "Bitters Angostura", "q": "float"}]},
+  "Rabo de Galo": {"dosages": [{"i": "Cachaça", "q": "1.5 oz"}, {"i": "Sweet Vermouth", "q": "0.5 oz"}, {"i": "Cynar", "q": "0.25 oz"}, {"i": "Zeste de citron vert", "q": "huiles"}]},
+  "Right Hand": {"dosages": [{"i": "Rhum vieux", "q": "1.5 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Sweet Vermouth", "q": "0.75 oz"}, {"i": "Bitters chocolat", "q": "2 dashes"}]},
+  "Rosita": {"dosages": [{"i": "Tequila", "q": "1.5 oz"}, {"i": "Campari", "q": "0.5 oz"}, {"i": "Dry Vermouth", "q": "0.5 oz"}, {"i": "Sweet Vermouth", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Royal Bermuda Yacht Club": {"dosages": [{"i": "Rhum vieux", "q": "2 oz"}, {"i": "Dry Curaçao", "q": "0.75 oz"}, {"i": "Falernum", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}]},
+  "Scorched Earth": {"dosages": [{"i": "Cognac", "q": "2 oz"}, {"i": "Sweet Vermouth", "q": "0.5 oz"}, {"i": "Cynar", "q": "0.5 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Scotch Neg": {"dosages": [{"i": "Scotch tourbé", "q": "1 oz"}, {"i": "Bénédictine", "q": "0.75 oz"}, {"i": "Vermouth Blanc", "q": "0.75 oz"}, {"i": "Amaro Nonino", "q": "0.25 oz"}, {"i": "Zeste d'orange", "q": "huiles"}, {"i": "Fumée de bois de pommier", "q": "fumage"}]},
+  "Seaport": {"dosages": [{"i": "Mezcal", "q": "1.5 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Bitters orange", "q": "2 dashes"}]},
+  "Seven Sins": {"dosages": [{"i": "Rye whiskey", "q": "1 oz"}, {"i": "Calvados (Apple Brandy)", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Grenadine", "q": "0.75 oz"}, {"i": "Cannelle", "q": "garniture"}]},
+  "Shark Bite": {"dosages": [{"i": "Rhum blanc", "q": "2 oz"}, {"i": "Chartreuse jaune", "q": "0.75 oz"}, {"i": "Blue Curaçao", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'agave", "q": "0.5 oz"}, {"i": "Grenadine", "q": "float, optionnel"}]},
+  "Silver Monk": {"dosages": [{"i": "Tequila blanco", "q": "1.5 oz"}, {"i": "Chartreuse jaune", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Menthe fraîche", "q": "8 feuilles"}, {"i": "Concombre", "q": "2 rondelles"}, {"i": "Solution saline", "q": "2 gouttes"}]},
+  "Smokescreen": {"dosages": [{"i": "Blended Scotch", "q": "1 oz"}, {"i": "Scotch tourbé (Islay)", "q": "0.5 oz"}, {"i": "Chartreuse verte", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.75 oz"}, {"i": "Menthe fraîche", "q": "4 feuilles"}]},
+  "Snap Out Of It": {"dosages": [{"i": "Tequila blanco", "q": "2 oz"}, {"i": "Jus d'ananas", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de gingembre", "q": "0.5 oz"}]},
+  "Southside": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Menthe fraîche", "q": "6-8 feuilles"}]},
+  "Spaghetti Western": {"dosages": [{"i": "Tequila reposado", "q": "1 oz"}, {"i": "Amaro Nonino", "q": "0.75 oz"}, {"i": "Mezcal", "q": "0.5 oz"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Zeste de pamplemousse", "q": "huiles"}]},
+  "Special Forces": {"dosages": [{"i": "Gin (navy strength)", "q": "1 oz"}, {"i": "Sherry fino (sec)", "q": "1 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.75 oz"}, {"i": "Absinthe", "q": "1 dash"}]},
+  "Spring Blossom": {"dosages": [{"i": "Mezcal", "q": "1.5 oz"}, {"i": "Suze", "q": "0.75 oz"}, {"i": "Vermouth Blanc", "q": "0.75 oz"}, {"i": "Bitters chocolat (Xocolatl Mole)", "q": "2 dashes"}, {"i": "Zeste de pamplemousse", "q": "huiles"}]},
+  "Stingray": {"dosages": [{"i": "Scotch tourbé (Islay)", "q": "2 oz"}, {"i": "Brancamenta", "q": "1 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Strawberry Crusher": {"dosages": [{"i": "Rhum overproof blanc jamaïcain", "q": "1.5 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de fraise", "q": "0.75 oz"}, {"i": "Absinthe", "q": "3-4 dashes"}, {"i": "Bitters tiki", "q": "pour compléter"}]},
+  "Strawberry Margarita": {"dosages": [{"i": "Tequila blanco", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de fraise", "q": "0.75 oz"}, {"i": "Solution saline", "q": "1 dash"}]},
+  "Tarzan": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Campari", "q": "1 oz"}, {"i": "Jus d'ananas", "q": "1.5 oz"}, {"i": "Jus de citron", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Soda", "q": "pour compléter"}]},
+  "Tequila Gumption": {"dosages": [{"i": "Tequila blanco", "q": "1 oz"}, {"i": "Mezcal", "q": "1 oz"}, {"i": "Liqueur de marasquin", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}, {"i": "Bitters orange", "q": "2 dashes"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "The Bering Strait": {"dosages": [{"i": "Gin (London Dry)", "q": "1.75 oz"}, {"i": "Blended Scotch", "q": "0.5 oz"}, {"i": "Chartreuse jaune", "q": "0.33-0.5 oz"}, {"i": "Bitters orange", "q": "1-2 dashes"}, {"i": "Solution saline", "q": "2 gouttes"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "The Contessa": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Dry Vermouth", "q": "1 oz"}, {"i": "Aperol", "q": "1 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "The Decennium": {"dosages": [{"i": "Rhum vieux", "q": "2 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Amaretto", "q": "1 cuillère de bar"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "The Downline": {"dosages": [{"i": "Bourbon", "q": "2 oz"}, {"i": "Dry Vermouth", "q": "1 oz"}, {"i": "Cynar", "q": "0.5 oz"}, {"i": "Averna (amaro)", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}]},
+  "The Duchess": {"dosages": [{"i": "Aquavit", "q": "1.5 oz"}, {"i": "Vermouth Blanc", "q": "1 oz"}, {"i": "Sherry fino (sec)", "q": "0.25 oz"}, {"i": "Zeste de citron", "q": "garniture"}]},
+  "The Monroe": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Crème de pêche", "q": "0.5 cuillère à café"}, {"i": "Sirop d'orgeat", "q": "0.25 oz"}, {"i": "Bitters Peychaud's", "q": "3 dashes"}, {"i": "Bitters orange", "q": "1 dash"}, {"i": "Soda (pour compléter)", "q": "0.5 oz"}]},
+  "The Penultimate Word": {"dosages": [{"i": "Bourbon", "q": "0.75 oz"}, {"i": "Averna (amaro)", "q": "0.75 oz"}, {"i": "Liqueur de pêche (crème de pêche)", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "The Sexpert": {"dosages": [{"i": "Pisco", "q": "1.5 oz"}, {"i": "Gin", "q": "0.5 oz"}, {"i": "Falernum", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.5 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.5 oz"}, {"i": "Bitters Burlesque", "q": "6 gouttes"}]},
+  "This Bitter Pill": {"dosages": [{"i": "Rhum ananas (Pineapple rum)", "q": "1.5 oz"}, {"i": "Amaro Montenegro", "q": "0.75 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Bitters orange", "q": "2 dashes"}]},
+  "Three Dots and a Dash": {"dosages": [{"i": "Rhum agricole", "q": "1 oz"}, {"i": "Rhum vieux demerara", "q": "1 oz"}, {"i": "Dry Curaçao", "q": "0.5 oz"}, {"i": "Falernum", "q": "0.5 oz"}, {"i": "Allspice dram", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop de miel", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "3 dashes"}, {"i": "Cerises Amarena Fabbri", "q": "garniture"}]},
+  "Thumbs Up": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Aperol", "q": "0.5 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Liqueur de marasquin", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Tia Juano": {"dosages": [{"i": "Tequila blanco", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "0.75 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Timberline": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Braulio (amaro)", "q": "0.75 oz"}, {"i": "Vermouth Blanc", "q": "0.75 oz"}, {"i": "Absinthe", "q": "1 dash"}, {"i": "Solution saline", "q": "4 gouttes"}, {"i": "Zeste de pamplemousse", "q": "huiles"}]},
+  "Tipperary": {"dosages": [{"i": "Irish whiskey", "q": "1.5 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "2-3 dashes"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Trap Door": {"dosages": [{"i": "Irish whiskey", "q": "1.5 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Vermouth Blanc", "q": "0.75 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Triple Crown": {"dosages": [{"i": "Bourbon", "q": "1 oz"}, {"i": "Amaro Montenegro", "q": "0.75 oz"}, {"i": "Liqueur de pamplemousse (crème de pamplemousse)", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}]},
+  "Triple Greens": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Midori (liqueur de melon)", "q": "0.33 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.33 oz"}, {"i": "Absinthe", "q": "2 dashes"}, {"i": "Agent moussant", "q": "au choix"}]},
+  "Tropical Gaze": {"dosages": [{"i": "Rhum vieux", "q": "1 oz"}, {"i": "Rhum overproof jamaïcain", "q": "0.5 oz"}, {"i": "Apricot Brandy (liqueur d'abricot)", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "2-3 dashes"}]},
+  "Tu Jardín": {"dosages": [{"i": "Scotch whisky (single malt)", "q": "0.75 oz"}, {"i": "Rhum vieux", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de cannelle", "q": "0.5 oz"}, {"i": "Sirop de miel", "q": "0.5 oz"}, {"i": "Fruit de la passion frais", "q": "1"}, {"i": "Menthe fraîche", "q": "6-8 feuilles"}, {"i": "Solution saline", "q": "2 gouttes"}]},
+  "Turkey Legs": {"dosages": [{"i": "Calvados", "q": "1 oz"}, {"i": "Allspice dram", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de miel", "q": "0.5 oz"}, {"i": "Rhum foncé blackstrap", "q": "0.5 oz (float)"}]},
+  "Twelve Mile Limit": {"dosages": [{"i": "Rhum overproof blanc", "q": "1 oz"}, {"i": "Rye whiskey", "q": "0.5 oz"}, {"i": "Cognac", "q": "0.5 oz"}, {"i": "Jus de citron", "q": "0.5 oz"}, {"i": "Grenadine", "q": "0.5 oz"}]},
+  "Ultima Palabra": {"dosages": [{"i": "Mezcal", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Jus d'ananas", "q": "0.75 oz"}]},
+  "Uptown Daiquiri": {"dosages": [{"i": "Rhum blanc", "q": "1.5 oz"}, {"i": "Bénédictine", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Jus d'ananas", "q": "0.75 oz"}, {"i": "Sirop de canne", "q": "1 cuillère de bar"}, {"i": "Absinthe", "q": "rinçage"}]},
+  "Water Lily": {"dosages": [{"i": "Gin", "q": "0.75 oz"}, {"i": "Cointreau (Triple Sec)", "q": "0.75 oz"}, {"i": "Crème de violette", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Zeste d'orange", "q": "huiles"}]},
+  "Western Oasis": {"dosages": [{"i": "Bourbon", "q": "1.5 oz"}, {"i": "Aperol", "q": "1 oz"}, {"i": "Jus d'ananas", "q": "1.5 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}]},
+  "What The Dickens": {"dosages": [{"i": "Cognac", "q": "0.75 oz"}, {"i": "Rhum ananas (Pineapple rum)", "q": "0.75 oz"}, {"i": "Falernum", "q": "0.5 oz"}, {"i": "Allspice dram", "q": "0.25 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de fruit de la passion", "q": "0.25 oz"}]},
+  "Widow's Kiss": {"dosages": [{"i": "Applejack (Calvados)", "q": "1.5 oz"}, {"i": "Cognac", "q": "0.5 oz"}, {"i": "Bénédictine", "q": "0.25 oz"}, {"i": "Chartreuse jaune", "q": "0.25 oz"}]},
+  "Yale Cocktail": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Dry Vermouth", "q": "0.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.25 oz"}, {"i": "Bitters orange", "q": "2 dashes"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Zephyr": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Cocchi Americano (Lillet Blanc)", "q": "0.5 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Zeste de citron", "q": "huiles"}]},
+  "Zyzzyva": {"dosages": [{"i": "Gin", "q": "0.75 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de gingembre", "q": "0.75 oz"}]}
+};
 
 const STORE_KEY = "cocktail_edits_v1";
 let edits = {};
@@ -428,6 +805,9 @@ function spiritStyle(b){
     'Cachaça':      'background:#D0E8D0;color:#386840;border-color:#D0E8D0',
     'Bulles':       'background:#E8E4C5;color:#706838;border-color:#E8E4C5',
     'Calvados':     'background:#D8E8CC;color:#487038;border-color:#D8E8CC',
+    'Irish':        'background:#CFE3C4;color:#3A6030;border-color:#CFE3C4',
+    'Aquavit':      'background:#D8E0E8;color:#485870;border-color:#D8E0E8',
+    'Sans alcool':  'background:#C4E3DC;color:#2A6058;border-color:#C4E3DC',
     'Genièvre':     'background:#D8D5E0;color:#484870;border-color:#D8D5E0',
   };
   const st = m[b] || '';
@@ -440,6 +820,8 @@ function capWords(s){
   return s.replace(/(^|[\s\-(\/])(\p{L})/gu, (m, sep, letter) => sep + letter.toUpperCase());
 }
 
+const isCarnet = d => d.r === undefined;
+
 function buildCardHtml(d, q){
   const ing = getIngredients(d);
   const ingHtml = ing.map(i => {
@@ -451,7 +833,8 @@ function buildCardHtml(d, q){
   if(d.new && d.riff) badge = `<span class="unverified" style="color:var(--accent);border-color:var(--accent);">riff</span>`;
   else if(d.new) badge = `<span class="unverified" style="color:var(--gold-soft);border-color:var(--gold-soft);">nouveau</span>`;
   const tagStyle = spiritStyle(d.b);
-  const head = `<span class="rank">#${d.r}</span><span class="name">${d.n}</span>${badge}<span class="base-tag" style="${tagStyle}">${d.b}</span>`;
+  const mark = isCarnet(d) ? `<span class="carnet-tag">Carnet</span>` : `<span class="rank">#${d.r}</span>`;
+  const head = `${mark}<span class="name">${d.n}</span>${badge}<span class="base-tag" style="${tagStyle}">${d.b}</span>`;
   let footLine;
   if(d.new && d.riff && d.note){
     footLine = `<div class="stats">riff · ${d.riff}</div><div class="ing-line" style="margin-top:2px;font-size:.78rem;">${d.note}</div>`;
@@ -470,26 +853,29 @@ function buildCardHtml(d, q){
   `;
 }
 
+let view = "top";
+const viewBtns = [...document.querySelectorAll(".view-btn")];
+
 function render(query){
   const q = normalize(query.trim());
-  let list = DATA;
-  if(q.length > 0){
-    list = DATA.filter(d => {
-      const ingMatch = getIngredients(d).some(i => normalize(i).includes(q));
-      const nameMatch = normalize(d.n).includes(q);
-      const noteMatch = d.note && normalize(d.note).includes(q);
-      const sourceMatch = d.source && normalize(d.source).includes(q);
-      const riffMatch = d.riff && normalize(d.riff).includes(q);
-      return ingMatch || nameMatch || noteMatch || sourceMatch || riffMatch;
-    });
-  }
+  const matches = d => {
+    if(!q.length) return true;
+    return [d.n, d.note, d.source, d.riff, ...getIngredients(d)].some(s => s && normalize(s).includes(q));
+  };
+  const top = DATA.filter(matches), carnet = CARNET.filter(matches);
+  const lists = { top, carnet, all: [...top, ...carnet] };
+  const list = lists[view];
+  viewBtns.forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.view === view));
+    b.querySelector('b').textContent = lists[b.dataset.view].length;
+  });
   resultsEl.innerHTML = "";
   emptyEl.style.display = list.length === 0 ? "block" : "none";
-  countLine.textContent = q.length ? `${list.length} cocktail${list.length>1?"s":""} avec « ${query.trim()} »` : `${DATA.length} cocktails`;
+  countLine.textContent = q.length ? `${list.length} cocktail${list.length>1?"s":""} avec « ${query.trim()} »` : `${list.length} cocktails`;
   clearBtn.style.display = q.length ? "inline" : "none";
   list.forEach(d => {
     const card = document.createElement("div");
-    card.className = "card" + (d.r<=50 ? " top50" : "");
+    card.className = "card" + (isCarnet(d) ? " carnet" : d.r<=50 ? " top50" : "");
     card.innerHTML = buildCardHtml(d, q);
     resultsEl.appendChild(card);
   });
@@ -598,7 +984,7 @@ const DOSAGES = {
   "Brooklyn": {"dosages": [{"i": "Rye whiskey", "q": "2 oz"}, {"i": "Dry Vermouth", "q": "1 oz"}, {"i": "Liqueur de marasquin", "q": "0.25 oz"}, {"i": "Amer Picon", "q": "0.25 oz"}], "methode": "Verre à mélange", "verre": "Coupe"},
   "Fanny Chu's Paloma": {"dosages": [{"i": "Tequila", "q": "1.5 oz"}, {"i": "Jus de pamplemousse", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Liqueur de pamplemousse", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Aperol", "q": "0.25 oz"}, {"i": "Soda", "q": "top"}], "methode": "Shaker + soda", "verre": "Highball"},
   "Gimlet": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Coupe"},
-  "Tuxedo": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "1.5 oz"}, {"i": "Liqueur de marasquin", "q": "0.25 oz"}, {"i": "Bitters orange", "q": "2 dashes"}, {"i": "Absinthe", "q": "trait"}], "methode": "Verre à mélange", "verre": "Coupe"},
+  "Tuxedo #2": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Dry Vermouth", "q": "0.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.25 oz"}, {"i": "Bitters orange", "q": "3 dashes"}, {"i": "Absinthe", "q": "rinçage"}], "methode": "Verre à mélange", "verre": "Coupe"},
   "Mai Tai (Trader Vic's)": {"dosages": [{"i": "Rhum vieux jamaïcain", "q": "1 oz"}, {"i": "Rhum vieux martiniquais", "q": "1 oz"}, {"i": "Dry Curaçao", "q": "0.5 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop d'orgeat", "q": "0.25 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}], "methode": "Shaker", "verre": "Rocks, glace pilée"},
   "Aviation": {"dosages": [{"i": "Gin", "q": "1.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.5 oz"}, {"i": "Crème de violette", "q": "0.25 oz"}, {"i": "Jus de citron", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Coupe"},
   "Adonis": {"dosages": [{"i": "Sherry fino", "q": "1.5 oz"}, {"i": "Sweet Vermouth", "q": "1.5 oz"}, {"i": "Bitters orange", "q": "2 dashes"}], "methode": "Verre à mélange", "verre": "Coupe ou flûte"},
@@ -611,7 +997,7 @@ const DOSAGES = {
   "White Negroni": {"dosages": [{"i": "Gin", "q": "1 oz"}, {"i": "Suze", "q": "1 oz"}, {"i": "Cocchi Americano (Lillet Blanc)", "q": "1 oz"}], "methode": "Verre à mélange", "verre": "Rocks"},
   "Jungle Bird": {"dosages": [{"i": "Rhum foncé jamaïcain", "q": "1.5 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Jus d'ananas", "q": "1.5 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Rocks"},
   "Kingston Negroni": {"dosages": [{"i": "Rhum jamaïcain", "q": "1 oz"}, {"i": "Campari", "q": "1 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}], "methode": "Verre à mélange", "verre": "Rocks"},
-  "Bitter Mai Tai": {"dosages": [{"i": "Rhum vieux", "q": "1.5 oz"}, {"i": "Campari", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop d'orgeat", "q": "0.5 oz"}, {"i": "Dry Curaçao", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Rocks, glace pilée"},
+  "Bitter Mai Tai": {"dosages": [{"i": "Campari", "q": "1.5 oz"}, {"i": "Rhum jamaïcain", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop d'orgeat", "q": "0.75 oz"}, {"i": "Dry Curaçao", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Rocks, glace pilée"},
   "Poet's Dream": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Dry Vermouth", "q": "1 oz"}, {"i": "Bénédictine", "q": "0.25 oz"}, {"i": "Bitters orange", "q": "1 dash"}], "methode": "Verre à mélange", "verre": "Coupe"},
   "Greenpoint": {"dosages": [{"i": "Rye whiskey", "q": "2 oz"}, {"i": "Sweet Vermouth", "q": "0.5 oz"}, {"i": "Chartreuse jaune", "q": "0.5 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Bitters Peychaud's", "q": "1 dash"}], "methode": "Verre à mélange", "verre": "Coupe"},
   "Jasmine": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Campari", "q": "0.25 oz"}, {"i": "Cointreau (Triple Sec)", "q": "0.25 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}], "methode": "Shaker", "verre": "Coupe"},
@@ -620,13 +1006,13 @@ const DOSAGES = {
   "Gin Gin Mule": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Menthe fraîche", "q": "8 feuilles"}, {"i": "Ginger beer", "q": "top"}], "methode": "Shaker + soda", "verre": "Highball"},
   "Rob Roy": {"dosages": [{"i": "Scotch whisky", "q": "2 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}], "methode": "Verre à mélange", "verre": "Coupe"},
   "Hunter": {"dosages": [{"i": "Rye whiskey", "q": "1.75 oz"}, {"i": "Cherry Heering (Cherry Brandy)", "q": "0.75 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}], "methode": "Verre à mélange", "verre": "Rocks"},
-  "Bijou": {"dosages": [{"i": "Gin", "q": "1.25 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Chartreuse verte", "q": "0.5 oz"}, {"i": "Bitters orange", "q": "2 dashes"}], "methode": "Verre à mélange", "verre": "Coupe"},
+  "Bijou": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Chartreuse verte", "q": "0.75 oz"}, {"i": "Sweet Vermouth", "q": "0.75 oz"}, {"i": "Bitters orange", "q": "2 dashes"}, {"i": "Zeste de citron", "q": "huiles"}], "methode": "Verre à mélange", "verre": "Coupe"},
   "Gold Rush": {"dosages": [{"i": "Bourbon", "q": "2 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.75 oz"}], "methode": "Shaker", "verre": "Rocks"},
   "Margarita": {"dosages": [{"i": "Tequila blanco", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Cointreau (Triple Sec)", "q": "0.75 oz"}], "methode": "Shaker", "verre": "Rocks ou coupe"},
   "Cucumber Gin Basil Smash": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Basilic frais", "q": "12 feuilles"}, {"i": "Concombre", "q": "4 rondelles"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}], "methode": "Muddler basilic et concombre, shaker", "verre": "Rocks"},
   "Eclipse": {"dosages": [{"i": "Bourbon", "q": "2 oz"}, {"i": "Jus de cranberry", "q": "2 oz"}, {"i": "Chambord", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Framboises fraîches", "q": "12"}], "methode": "Muddler + shaker", "verre": "Coupe"},
   "New York Sour": {"dosages": [{"i": "Bourbon", "q": "2 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}, {"i": "Vin rouge", "q": "0.5 oz (float)"}], "methode": "Shaker + float vin", "verre": "Rocks"},
-  "Sunflower": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "St-Germain", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}], "methode": "Shaker", "verre": "Coupe"},
+  "Sunflower": {"dosages": [{"i": "Gin", "q": "0.75 oz"}, {"i": "Cointreau (Triple Sec)", "q": "0.75 oz"}, {"i": "St-Germain", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Absinthe", "q": "rinçage"}], "methode": "Shaker", "verre": "Coupe"},
   "Sidecar": {"dosages": [{"i": "Cognac", "q": "1.5 oz"}, {"i": "Cointreau (Triple Sec)", "q": "0.75 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}], "methode": "Shaker", "verre": "Coupe (bord sucré optionnel)"},
   "Dark 'n' Stormy": {"dosages": [{"i": "Rhum foncé (Gosling's)", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Ginger beer", "q": "top"}], "methode": "Build", "verre": "Highball"},
   "La Louisiane": {"dosages": [{"i": "Rye whiskey", "q": "1.25 oz"}, {"i": "Sweet Vermouth", "q": "1 oz"}, {"i": "Bénédictine", "q": "0.5 oz"}, {"i": "Absinthe", "q": "3 dashes"}, {"i": "Bitters Peychaud's", "q": "3 dashes"}], "methode": "Verre à mélange", "verre": "Coupe"},
@@ -635,16 +1021,16 @@ const DOSAGES = {
   "French Cocktail": {"dosages": [{"i": "Cognac", "q": "2 oz"}, {"i": "Jus d'ananas", "q": "1.5 oz"}, {"i": "Chambord", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Coupe"},
   "Bee's Knees": {"dosages": [{"i": "Gin", "q": "2 oz"}, {"i": "Jus de citron", "q": "0.75 oz"}, {"i": "Sirop de miel", "q": "0.75 oz"}], "methode": "Shaker", "verre": "Coupe"},
   "Spritz (Aperol)": {"dosages": [{"i": "Aperol", "q": "2 oz"}, {"i": "Prosecco", "q": "3 oz"}, {"i": "Soda", "q": "1 oz"}], "methode": "Build", "verre": "Wine glass, glaçons"},
-  "Painkiller": {"dosages": [{"i": "Rhum foncé", "q": "1.5 oz"}, {"i": "Jus d'ananas", "q": "3 oz"}, {"i": "Jus d'orange", "q": "0.75 oz"}, {"i": "Crème de coco", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Highball, glace pilée"},
+  "Painkiller": {"dosages": [{"i": "Rhum foncé (ou mélange de rhums)", "q": "2 oz"}, {"i": "Jus d'ananas", "q": "2 oz"}, {"i": "Jus d'orange", "q": "1 oz"}, {"i": "Crème de coco", "q": "1 oz"}, {"i": "Noix de muscade", "q": "garniture"}], "methode": "Shaker", "verre": "Highball, glace pilée"},
   "Pegu Club": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Dry Curaçao", "q": "0.75 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Bitters Angostura", "q": "1 dash"}, {"i": "Bitters orange", "q": "1 dash"}], "methode": "Shaker", "verre": "Coupe"},
   "Red Hook": {"dosages": [{"i": "Rye whiskey", "q": "1.75 oz"}, {"i": "Liqueur de marasquin", "q": "0.25 oz"}, {"i": "Punt e Mes", "q": "0.5 oz"}], "methode": "Verre à mélange", "verre": "Coupe"},
   "Summer Babe": {"dosages": [{"i": "Rhum foncé Appleton", "q": "1.5 oz"}, {"i": "Amaro Ramazzotti", "q": "1 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Sirop demerara", "q": "0.25 oz"}, {"i": "Mûres fraîches", "q": "6 (muddlées)"}, {"i": "Ginger beer", "q": "top"}], "methode": "Muddler + shaker + soda", "verre": "Highball"},
   "Tommy's Margarita": {"dosages": [{"i": "Tequila", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "1 oz"}, {"i": "Sirop d'agave", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Rocks"},
   "Sweet Taste of Victory": {"dosages": [{"i": "Bourbon", "q": "2 oz"}, {"i": "Chambord", "q": "0.5 oz"}, {"i": "Sirop de vanille", "q": "0.5 oz"}], "methode": "Verre à mélange", "verre": "Rocks"},
-  "Hemingway Daiquiri": {"dosages": [{"i": "Rhum blanc", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Jus de pamplemousse", "q": "0.5 oz"}, {"i": "Liqueur de marasquin", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Coupe"},
+  "Hemingway Daiquiri": {"dosages": [{"i": "Rhum blanc", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.75 oz"}, {"i": "Jus de pamplemousse", "q": "0.5 oz"}, {"i": "Liqueur de marasquin", "q": "0.25 oz"}, {"i": "Sirop de sucre", "q": "0.5 oz"}], "methode": "Shaker", "verre": "Coupe"},
   "Black Manhattan": {"dosages": [{"i": "Rye whiskey", "q": "2 oz"}, {"i": "Averna", "q": "1 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}], "methode": "Verre à mélange", "verre": "Coupe ou rocks"},
   "Playmate Martini": {"dosages": [{"i": "Cognac", "q": "0.75 oz"}, {"i": "Curaçao sec (dry curaçao)", "q": "0.75 oz"}, {"i": "Apricot Brandy", "q": "0.75 oz"}, {"i": "Jus d'orange", "q": "0.75 oz"}, {"i": "Blanc d'œuf", "q": "0.5 oz (½ blanc)"}], "methode": "Shaker sec, puis avec glace", "verre": "Coupe"},
-  "Piña Colada": {"dosages": [{"i": "Rhum", "q": "2 oz"}, {"i": "Crème de coco", "q": "1.5 oz"}, {"i": "Jus d'ananas", "q": "2 oz"}], "methode": "Blend ou shaker", "verre": "Highball, glace pilée"},
+  "Piña Colada": {"dosages": [{"i": "Rhum blanc (Porto Rico)", "q": "1.5 oz"}, {"i": "Rhum overproof jamaïcain", "q": "0.5 oz"}, {"i": "Jus d'ananas", "q": "2 oz"}, {"i": "Jus de citron vert", "q": "0.5 oz"}, {"i": "Crème de coco", "q": "2 oz"}, {"i": "Sirop de sucre demerara", "q": "0.25-0.5 oz"}, {"i": "Ananas surgelé", "q": "4-6 morceaux"}, {"i": "Gomme xanthane", "q": "0.25 cuillère à café (optionnel)"}], "methode": "Blend ou shaker", "verre": "Highball, glace pilée"},
   "Caipirinha": {"dosages": [{"i": "Cachaça", "q": "2 oz"}, {"i": "Citron vert (muddlé)", "q": "1 entier"}, {"i": "Sirop de sucre", "q": "0.5 oz"}], "methode": "Muddler + build", "verre": "Rocks"},
   "Old Fashioned": {"dosages": [{"i": "Bourbon", "q": "2 oz"}, {"i": "Sirop de sucre", "q": "0.25 oz"}, {"i": "Bitters Angostura", "q": "2 dashes"}], "methode": "Verre à mélange", "verre": "Rocks"},
   "Hanky Panky": {"dosages": [{"i": "Gin", "q": "1.5 oz"}, {"i": "Sweet Vermouth", "q": "1.5 oz"}, {"i": "Fernet-Branca", "q": "0.25 oz"}], "methode": "Verre à mélange", "verre": "Coupe"},
@@ -680,7 +1066,7 @@ async function loadDosageEdits(){
   }catch(e){}
 }
 
-function getDosage(name){ return dosageEdits[name] || DOSAGES[name]; }
+function getDosage(name){ return dosageEdits[name] || DOSAGES[name] || CARNET_DOSAGES[name]; }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
 const openPanels = new Set();
@@ -699,8 +1085,8 @@ function renderDosagePanel(name, editMode){
       <div class="de-rows">${rows}</div>
       <button class="de-add">+ ligne</button>
       <div class="de-metas">
-        <input class="de-methode" value="${esc(d.methode)}" placeholder="Méthode">
-        <input class="de-verre" value="${esc(d.verre)}" placeholder="Verre">
+        <input class="de-methode" value="${esc(d.methode || '')}" placeholder="Méthode">
+        <input class="de-verre" value="${esc(d.verre || '')}" placeholder="Verre">
       </div>
       <div class="de-actions">
         <button class="de-save" data-name="${esc(name)}">Sauvegarder</button>
@@ -716,7 +1102,7 @@ function renderDosagePanel(name, editMode){
   return `<div class="dosage-panel" data-name="${esc(name)}">
     <div class="dosage-list">${rows}</div>
     <div class="dosage-meta-row">
-      <span class="dosage-meta">${esc(d.methode)} · ${esc(d.verre)}</span>
+      <span class="dosage-meta">${[d.methode, d.verre].filter(Boolean).map(esc).join(' · ')}</span>
       <button class="dosage-edit-btn" data-name="${esc(name)}">✏</button>
     </div>
   </div>`;
@@ -734,6 +1120,7 @@ function replacePanel(card, name, editMode){
   }
 }
 
+viewBtns.forEach(b => b.addEventListener('click', () => { view = b.dataset.view; render(searchInput.value); }));
 searchInput.addEventListener('input', () => render(searchInput.value));
 clearBtn.addEventListener('click', () => {
   searchInput.value = '';
